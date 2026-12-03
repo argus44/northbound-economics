@@ -1,0 +1,32 @@
+:root{
+  --font-anthropic-sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-anthropic-serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --color-bg:#f6f5f1;--color-panel:#ffffff;--color-fg:#1c1d1f;--color-fg-muted:#62656b;--color-border-line:#e2e0da;
+  --color-ok:#2e7d4f;--color-bad:#c0392b;--color-warn:#b7791f;
+  --cds-text-secondary:#62656b;--cds-chart-grid:#ecebe6;--cds-chart-axis:#9a9ca1;--cds-chart-reference:#8b8d92;
+  --cds-surface-popover:#ffffff;--cds-border:#dcdad3;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+  --cds-radius:8px;--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:28px;
+  --cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:18px;
+  --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:20px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme: dark){:root{
+  --color-bg:#151618;--color-panel:#1e2023;--color-fg:#ececec;--color-fg-muted:#a3a6ab;--color-border-line:#34373b;
+  --color-ok:#5cc489;--color-bad:#ef6b5b;--color-warn:#e3a646;
+  --cds-text-secondary:#a3a6ab;--cds-chart-grid:#2c2e32;--cds-chart-axis:#70737a;--cds-chart-reference:#80838a;
+  --cds-surface-popover:#26282c;--cds-border:#3a3d42;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
+}
+ .tr{--nb-accent:#5b8fd1 !important}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);-webkit-font-smoothing:antialiased}
+.page{max-width:1320px;margin:0 auto;padding:16px 20px 48px}
+a{color:inherit}
+.dash-skeleton{border-radius:6px;background:linear-gradient(90deg,var(--color-border-line) 0,color-mix(in srgb,var(--color-border-line) 40%,transparent) 50%,var(--color-border-line) 100%);background-size:200% 100%;animation:sk 1.4s ease-in-out infinite;color:transparent !important;min-height:1em}
+.tr-chart.dash-skeleton,.nb-note.dash-skeleton,.nb-heatwrap.dash-skeleton{min-height:200px}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.dash-select{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:6px;padding:4px 8px}
+.tr-sec{scroll-margin-top:16px}
+.site-foot{margin-top:var(--cds-gap-lg);font-size:12px;color:var(--color-fg-muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+@media (max-width:600px){.page{padding:10px 12px 40px}.nb-meta{text-align:left}}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canadian Economic Tracker · Northbound Economics</title>
+<meta name="description" content="How Canada's economy is doing, updated after every Statistics Canada and Bank of Canada release: jobs, spending, prices, rates, housing, credit risk and Alberta.">
+<meta property="og:title" content="Canadian Economic Tracker · Northbound Economics">
+<meta property="og:description" content="Canada's economy at a glance, updated after every Statistics Canada and Bank of Canada release.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='white' stroke='%231d4e89' stroke-width='2'/%3E%3Cpath d='M16 5 L21 22 L16 18.5 L11 22 Z' fill='%231d4e89'/%3E%3Cpath d='M16 18.5 L21 22 L16 27 L11 22 Z' fill='%23c8742c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+<body>
+<div class="page">
+<div class='tr'>
+<div class='nb-bar' id='brand'>
+<div class='nb-brand'><svg viewBox='0 0 32 32' role='img' aria-label='Northbound Economics logo'><circle cx='16' cy='16' r='14.5' fill='none' stroke='#1d4e89' stroke-width='2'/><path d='M16 5 L21 22 L16 18.5 L11 22 Z' fill='#1d4e89'/><path d='M16 18.5 L21 22 L16 27 L11 22 Z' fill='#c8742c'/></svg><div><b>Northbound Economics</b><span>Canadian Economic Tracker · research desk</span></div></div>
+<div class='nb-meta'>Latest jobs data <b data-draw='brand-date'>—</b> · updated <b data-updated>—</b><br>Statistics Canada · Bank of Canada · CMHC · OSB</div>
+</div>
+<header id='top'>
+<h1>Canadian Economic Tracker</h1>
+<p class='tr-lede' id='lede'>Compared with January 2020, employment is <b data-draw='hl' data-where='metric=emp' data-field='change'>—</b> and retail spending is <b data-draw='hl' data-where='metric=spend' data-field='change'>—</b> in dollars. The unemployment rate is <b data-draw='hl' data-where='metric=urate' data-field='latest'>—</b>, prices are <b data-draw='hl' data-where='metric=cpi' data-field='change'>—</b> on a year earlier, and the Bank of Canada's policy rate is <b data-draw='hl' data-where='metric=policy' data-field='latest'>—</b>.</p>
+</header>
+<div class='tr-tiles' id='tiles'>
+<div class='tr-tile' data-goto='spending'><h3>Consumer spending <span>→</span></h3><span class='tr-big tr-col dash-skeleton' data-draw='hl' data-where='metric=spend' data-field='change'>—</span><div class='tr-sub'>retail sales vs Jan 2020 · <span data-draw='hl' data-where='metric=spend' data-field='latest_month_label'>—</span></div><div class='tr-spark' data-draw='spark' data-col='ret' data-mode='index' data-dir='1'></div></div>
+<div class='tr-tile' data-goto='employment'><h3>Employment <span>→</span></h3><span class='tr-big tr-col dash-skeleton' data-draw='hl' data-where='metric=emp' data-field='change'>—</span><div class='tr-sub'>vs Jan 2020 · <span data-draw='hl' data-where='metric=emp' data-field='latest_label'>—</span></div><div class='tr-spark' data-draw='spark' data-col='emp' data-mode='index' data-dir='1'></div></div>
+<div class='tr-tile' data-goto='unemployment'><h3>Unemployment <span>→</span></h3><span class='tr-big dash-skeleton' data-draw='hl' data-where='metric=urate' data-field='latest'>—</span><div class='tr-sub'><span class='tr-col' data-draw='hl' data-where='metric=urate' data-field='change'>—</span> vs Jan 2020 · <span data-draw='hl' data-where='metric=urate' data-field='latest_month_label'>—</span></div><div class='tr-spark' data-draw='spark' data-col='urate' data-mode='level' data-dir='-1'></div></div>
+<div class='tr-tile' data-goto='prices'><h3>Inflation <span>→</span></h3><span class='tr-big tr-col dash-skeleton' data-draw='hl' data-where='metric=cpi' data-field='change'>—</span><div class='tr-sub'>prices vs a year earlier · <span data-draw='hl' data-where='metric=cpi' data-field='latest_month_label'>—</span></div><div class='tr-spark' data-draw='spark' data-col='cpi' data-mode='yoy' data-dir='0'></div></div>
+<div class='tr-tile' data-goto='output'><h3>Real GDP <span>→</span></h3><span class='tr-big tr-col dash-skeleton' data-draw='hl' data-where='metric=gdp' data-field='change'>—</span><div class='tr-sub'>vs Jan 2020 · <span data-draw='hl' data-where='metric=gdp' data-field='latest_month_label'>—</span></div><div class='tr-spark' data-draw='spark' data-col='gdp' data-mode='index' data-dir='1'></div></div>
+<div class='tr-tile' data-goto='rates'><h3>Policy rate <span>→</span></h3><span class='tr-big dash-skeleton' data-draw='hl' data-where='metric=policy' data-field='latest'>—</span><div class='tr-sub'><span data-draw='hl' data-where='metric=policy' data-field='change'>—</span> vs Jan 2020</div><div class='tr-spark' data-draw='spark' data-src='rates' data-col='policy' data-mode='level' data-dir='0'></div></div>
+<div class='tr-tile' data-goto='rates'><h3>Canadian dollar <span>→</span></h3><span class='tr-big dash-skeleton' data-draw='hl' data-where='metric=loonie' data-field='latest'>—</span><div class='tr-sub'>US cents · <span class='tr-col' data-draw='hl' data-where='metric=loonie' data-field='change'>—</span> on a year</div><div class='tr-spark' data-draw='spark' data-src='mkt' data-col='usdcad' data-inv='1' data-mode='level' data-dir='1'></div></div>
+<div class='tr-tile' data-goto='credit'><h3>Credit stress <span>→</span></h3><span class='tr-big tr-col dash-skeleton' data-draw='cr' data-field='stress'>—</span><div class='tr-sub'>index, 0 = normal · <span data-draw='cr' data-field='stress_month'>—</span></div><div class='tr-spark' data-draw='spark' data-src='ins' data-col='ins_cons' data-mode='level' data-dir='-1'></div></div>
+</div>
+
+<div class='nb-layout'>
+<div class='tr-bar'>
+<nav class='tr-tabs' role='tablist' aria-label='Sections'>
+<div class='nb-navgroup'><span>Overview</span><button class='tr-tab' role='tab' data-tab='briefing' aria-selected='true'>Briefing</button></div>
+<div class='nb-navgroup'><span>Activity</span><button class='tr-tab' role='tab' data-tab='spending' aria-selected='false'>Spending</button><button class='tr-tab' role='tab' data-tab='output' aria-selected='false'>GDP</button><button class='tr-tab' role='tab' data-tab='trade' aria-selected='false'>Trade</button><button class='tr-tab' role='tab' data-tab='business' aria-selected='false'>Small business</button></div>
+<div class='nb-navgroup'><span>Labour</span><button class='tr-tab' role='tab' data-tab='employment' aria-selected='false'>Employment</button><button class='tr-tab' role='tab' data-tab='unemployment' aria-selected='false'>Unemployment</button><button class='tr-tab' role='tab' data-tab='jobs' aria-selected='false'>Job postings</button></div>
+<div class='nb-navgroup'><span>Prices &amp; money</span><button class='tr-tab' role='tab' data-tab='prices' aria-selected='false'>Prices &amp; wages</button><button class='tr-tab' role='tab' data-tab='rates' aria-selected='false'>Rates &amp; dollar</button></div>
+<div class='nb-navgroup'><span>Households</span><button class='tr-tab' role='tab' data-tab='housing' aria-selected='false'>Housing</button><button class='tr-tab' role='tab' data-tab='finances' aria-selected='false'>Household finances</button><button class='tr-tab' role='tab' data-tab='credit' aria-selected='false'>Credit risk</button></div>
+<div class='nb-navgroup'><span>Regions</span><button class='tr-tab' role='tab' data-tab='provinces' aria-selected='false'>Provinces</button><button class='tr-tab' role='tab' data-tab='alberta' aria-selected='false'>Alberta</button></div>
+</nav>
+<label class='tr-ctl'>Chart range <select class='dash-select' id='tr-range' aria-label='Chart time range'><option value='all'>Since Jan 2020</option><option value='2y'>Last 2 years</option><option value='1y'>Last 12 months</option></select></label>
+</div>
+<main>
+
+<section class='tr-sec' id='briefing'>
+<div class='tr-card nb-note dash-skeleton' id='note' data-draw='note'></div>
+<div class='tr-card'><h3>Our calls</h3><div class='nb-calls dash-skeleton' data-draw='calls' style='margin-top:var(--cds-gap-md)'></div></div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>House forecasts</h3><p class='tr-note'>2025 is actual. Shaded columns are Northbound Economics forecasts: judgment, not official figures.</p><div class='tr-tablewrap'><table class='tr-table'><thead><tr><th>Indicator</th><th>2025</th><th>2026f</th><th>2027f</th><th>2028f</th></tr></thead><tbody data-draw='fcst'></tbody></table></div></div>
+<div class='tr-card'><h3>Release calendar</h3><p class='tr-note'>Upcoming releases with the previous reading; the new figure fills in after each automatic update. All times Eastern.</p><div class='tr-tablewrap'><table class='tr-table left'><thead><tr><th>Date</th><th>Time</th><th>Release</th><th>Period</th><th>Measure</th><th>Previous</th><th>Actual</th></tr></thead><tbody data-draw='cal'></tbody></table></div></div>
+</div>
+<div class='tr-card'><h3>Scorecard: where each indicator sits against its normal range</h3><p class='tr-note'>Each square is one month, coloured by how far that reading is from its average since July 2021, measured in standard deviations. Green is better for the economy and red worse; grey squares have no good or bad direction. Inflation scores best near the 2% target. Hover a square for its value.</p>
+<div class='nb-heatwrap dash-skeleton' data-draw='heat' style='margin-top:var(--cds-gap-md)'></div>
+<div class='nb-legend'><span><i style='background:color-mix(in srgb,var(--color-ok) 70%,var(--color-panel))'></i>Much better than normal</span><span><i style='background:color-mix(in srgb,var(--color-ok) 25%,var(--color-panel))'></i>Better</span><span><i style='background:var(--color-panel);border:1px solid var(--color-border-line)'></i>Normal</span><span><i style='background:color-mix(in srgb,var(--color-bad) 25%,var(--color-panel))'></i>Worse</span><span><i style='background:color-mix(in srgb,var(--color-bad) 70%,var(--color-panel))'></i>Much worse</span></div>
+<div class='nb-foot'><p class='nb-src'>Source: Northbound Economics calculation from Statistics Canada, Bank of Canada and OSB data.</p></div></div>
+<div class='tr-card tr-moves'><h3>Latest moves</h3><p class='tr-note'>Change from the previous month in each indicator's newest release, biggest surprises first. “Unusual” means at least twice the typical monthly change since 2022.</p><div class='tr-tablewrap'><table class='tr-table'><thead><tr><th>Indicator</th><th>Month</th><th>Level</th><th>Change on the month</th></tr></thead><tbody data-draw='changes'></tbody></table></div></div>
+</section>
+
+<section class='tr-sec' id='spending' hidden>
+<h2>Consumer spending</h2>
+<p class='tr-say'>Retail sales are <b data-draw='hl' data-where='metric=spend' data-field='change'>—</b> above January 2020 in dollars, but only <b data-draw='hl' data-where='metric=realret' data-field='change'>—</b> once higher prices are taken out.</p>
+<div class='tr-card'><h3>Retail sales by store type</h3><p class='tr-note'>Seasonally adjusted, % change from January 2020. The inflation-adjusted line divides total sales by the CPI.</p>
+<div class='tr-chips' data-chart='spend' data-redraw='c-spend'><button class='tr-chip' data-key='ret' aria-pressed='true'>All retail</button><button class='tr-chip' data-key='real' aria-pressed='true'>All retail, inflation-adjusted</button><button class='tr-chip' data-key='r_food' aria-pressed='true'>Food &amp; beverage</button><button class='tr-chip' data-key='r_cloth' aria-pressed='true'>Clothing &amp; accessories</button><button class='tr-chip' data-key='r_auto' aria-pressed='false'>Motor vehicles &amp; parts</button><button class='tr-chip' data-key='r_gm' aria-pressed='false'>General merchandise</button><button class='tr-chip' data-key='r_furn' aria-pressed='false'>Furniture &amp; electronics</button><button class='tr-chip' data-key='r_hlth' aria-pressed='false'>Health &amp; personal care</button><button class='tr-chip' data-key='r_gas' aria-pressed='false'>Gas stations</button><button class='tr-chip' data-key='ecom' aria-pressed='false'>Online sales (not seasonally adjusted)</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-spend'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 20-10-0056-01 and 18-10-0004-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='output' hidden>
+<h2>GDP</h2>
+<p class='tr-say'>Real GDP is <b data-draw='hl' data-where='metric=gdp' data-field='change'>—</b> above January 2020.</p>
+<div class='tr-card'><h3>Real GDP by sector</h3><p class='tr-note'>Monthly GDP at basic prices, chained 2017 dollars, % change from January 2020.</p>
+<div class='tr-chips' data-chart='gdp' data-redraw='c-gdp'><button class='tr-chip' data-key='gdp' aria-pressed='true'>All industries</button><button class='tr-chip' data-key='gdp_goods' aria-pressed='true'>Goods-producing</button><button class='tr-chip' data-key='gdp_serv' aria-pressed='true'>Services-producing</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-gdp'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 36-10-0434-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='trade' hidden>
+<h2>Trade</h2>
+<p class='tr-say'>Exports to the US are <b data-draw='hl' data-where='metric=exp_us' data-field='change'>—</b> on a year earlier, and all exports <b data-draw='hl' data-where='metric=exp_all' data-field='change'>—</b>. The US takes <b data-draw='hl' data-where='metric=us_share' data-field='latest'>—</b> of Canadian exports, <b data-draw='hl' data-where='metric=us_share' data-field='change'>—</b> since January 2020.</p>
+<div class='tr-card'><h3>Exports and imports</h3><p class='tr-note'>Merchandise trade, balance of payments basis, seasonally adjusted, $ billions per month.</p>
+<div class='tr-chips' data-chart='trade' data-redraw='c-trade'><button class='tr-chip' data-key='exp_all' aria-pressed='true'>Exports, all countries</button><button class='tr-chip' data-key='exp_us' aria-pressed='true'>Exports to the US</button><button class='tr-chip' data-key='imp_all' aria-pressed='false'>Imports, all countries</button><button class='tr-chip' data-key='imp_us' aria-pressed='false'>Imports from the US</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-trade'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 12-10-0011-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Exports by product</h3><p class='tr-note'>All countries, seasonally adjusted, $ billions per month.</p>
+<div class='tr-chips' data-chart='prod' data-redraw='c-prod'><button class='tr-chip' data-key='exp_energy' aria-pressed='true'>Energy</button><button class='tr-chip' data-key='exp_metal' aria-pressed='true'>Metal &amp; mineral products</button><button class='tr-chip' data-key='exp_auto' aria-pressed='true'>Motor vehicles &amp; parts</button><button class='tr-chip' data-key='exp_cons' aria-pressed='true'>Consumer goods</button><button class='tr-chip' data-key='exp_farm' aria-pressed='false'>Farm, fishing &amp; food</button><button class='tr-chip' data-key='exp_forest' aria-pressed='false'>Forestry &amp; building materials</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-prod'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 12-10-0163-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>US share of exports</h3><p class='tr-note'>Exports to the US as a % of all merchandise exports.</p>
+<div class='tr-chips' data-chart='share' data-redraw='c-share'><button class='tr-chip' data-key='share' aria-pressed='true'>US share of exports</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-share'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 12-10-0011-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+</section>
+
+<section class='tr-sec' id='business' hidden>
+<h2>Small business</h2>
+<p class='tr-say'>Canada has <b data-draw='hl' data-where='metric=biz' data-field='change'>—</b> more active businesses than in January 2020; restaurants, bars and hotels are at <b data-draw='hl' data-where='metric=biz_accf' data-field='change'>—</b>. Business insolvencies over the past 12 months are <b data-draw='hl' data-where='metric=ins_bus' data-field='change'>—</b> on the year before.</p>
+<div class='tr-card'><h3>Active businesses by industry</h3><p class='tr-note'>Businesses with at least one employee, seasonally adjusted, % change from January 2020.</p>
+<div class='tr-chips' data-chart='biz' data-redraw='c-biz'><button class='tr-chip' data-key='biz_act' aria-pressed='true'>All businesses</button><button class='tr-chip' data-key='biz_accf' aria-pressed='true'>Accommodation &amp; food</button><button class='tr-chip' data-key='biz_ret' aria-pressed='true'>Retail</button><button class='tr-chip' data-key='biz_constr' aria-pressed='true'>Construction</button><button class='tr-chip' data-key='biz_prof' aria-pressed='false'>Professional services</button><button class='tr-chip' data-key='biz_hlth' aria-pressed='false'>Health care</button><button class='tr-chip' data-key='biz_arts' aria-pressed='false'>Arts &amp; recreation</button><button class='tr-chip' data-key='biz_mfg' aria-pressed='false'>Manufacturing</button><button class='tr-chip' data-key='biz_oth' aria-pressed='false'>Other services</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-biz'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 33-10-0270-01 (experimental).</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Business openings and closures each month</h3><p class='tr-note'>Count of businesses opening and closing, seasonally adjusted.</p>
+<div class='tr-chips' data-chart='flow' data-redraw='c-flow'><button class='tr-chip' data-key='biz_open' aria-pressed='true'>Openings</button><button class='tr-chip' data-key='biz_close' aria-pressed='true'>Closures</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-flow'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 33-10-0270-01 (experimental).</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='employment' hidden>
+<h2>Employment</h2>
+<p class='tr-say'>Since January 2020, payroll jobs in low-wage industries are <b data-draw='hl' data-where='metric=w_low' data-field='change'>—</b> while high-wage industries are <b data-draw='hl' data-where='metric=w_high' data-field='change'>—</b>.</p>
+<div class='tr-card'><h3>Jobs by wage level, age and gender</h3><p class='tr-note'>% change from January 2020. Wage levels group industries by January 2020 average weekly earnings into thirds of payroll jobs. Low: accommodation &amp; food, retail, arts &amp; recreation, other services, admin &amp; support. High: wholesale, construction, information, finance, public administration, professional services, utilities, mining &amp; oil and gas.</p>
+<div class='tr-chips' data-chart='emp' data-redraw='c-emp'><button class='tr-chip' data-key='emp' aria-pressed='true'>All workers</button><button class='tr-chip' data-key='w_low' aria-pressed='true'>Low-wage industries</button><button class='tr-chip' data-key='w_mid' aria-pressed='true'>Middle-wage industries</button><button class='tr-chip' data-key='w_high' aria-pressed='true'>High-wage industries</button><button class='tr-chip' data-key='emp_y' aria-pressed='false'>Age 15 to 24</button><button class='tr-chip' data-key='emp_c' aria-pressed='false'>Age 25 to 54</button><button class='tr-chip' data-key='emp_o' aria-pressed='false'>Age 55+</button><button class='tr-chip' data-key='emp_w' aria-pressed='false'>Women</button><button class='tr-chip' data-key='emp_m' aria-pressed='false'>Men</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-emp'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 14-10-0287-01 and 14-10-0223-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Payroll jobs by industry</h3><p class='tr-note'>Seasonally adjusted, % change from January 2020.</p>
+<div class='tr-chips' data-chart='ind' data-redraw='c-ind'><button class='tr-chip' data-key='ind_accf' aria-pressed='true'>Accommodation &amp; food</button><button class='tr-chip' data-key='ind_ret' aria-pressed='true'>Retail</button><button class='tr-chip' data-key='ind_hlth' aria-pressed='true'>Health care</button><button class='tr-chip' data-key='ind_constr' aria-pressed='true'>Construction</button><button class='tr-chip' data-key='ind_mfg' aria-pressed='true'>Manufacturing</button><button class='tr-chip' data-key='ind_prof' aria-pressed='false'>Professional services</button><button class='tr-chip' data-key='ind_fin' aria-pressed='false'>Finance &amp; insurance</button><button class='tr-chip' data-key='ind_pub' aria-pressed='false'>Public administration</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-ind'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 14-10-0223-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='unemployment' hidden>
+<h2>Unemployment</h2>
+<p class='tr-say'>The unemployment rate is <b data-draw='hl' data-where='metric=urate' data-field='latest'>—</b>, <b data-draw='hl' data-where='metric=urate' data-field='change'>—</b> from January 2020, and people on regular EI are <b data-draw='hl' data-where='metric=ei' data-field='change'>—</b>.</p>
+<div class='tr-card'><h3>Unemployment rate vs job vacancy rate</h3><p class='tr-note'>Job vacancy data were not collected from April to September 2020.</p>
+<div class='tr-chips' data-chart='ur' data-redraw='c-ur'><button class='tr-chip' data-key='urate' aria-pressed='true'>Unemployment rate</button><button class='tr-chip' data-key='jvr' aria-pressed='true'>Job vacancy rate</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-ur'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 14-10-0287-01 and 14-10-0432-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>People receiving regular Employment Insurance</h3><p class='tr-note'>Seasonally adjusted. The mid-2020 dip is when most jobless workers were on CERB instead of EI.</p>
+<div class='tr-chips' data-chart='ei' data-redraw='c-ei'><button class='tr-chip' data-key='ei' aria-pressed='true'>Regular EI beneficiaries</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-ei'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 14-10-0011-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='jobs' hidden>
+<h2>Job postings</h2>
+<p class='tr-say'>Employers report <b data-draw='hl' data-where='metric=jv' data-field='change'>—</b> job vacancies compared with January 2020, a vacancy rate of <b data-draw='hl' data-where='metric=jvr' data-field='latest'>—</b>.</p>
+<div class='tr-card'><h3>Job vacancies vs payroll jobs</h3><p class='tr-note'>Seasonally adjusted, % change from January 2020. No vacancy data exist for April to September 2020.</p>
+<div class='tr-chips' data-chart='jv' data-redraw='c-jv'><button class='tr-chip' data-key='jv' aria-pressed='true'>Job vacancies</button><button class='tr-chip' data-key='payroll' aria-pressed='true'>Payroll jobs</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-jv'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 14-10-0432-01 and 14-10-0223-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='prices' hidden>
+<h2>Prices &amp; wages</h2>
+<p class='tr-say'>Prices are <b data-draw='hl' data-where='metric=cpi' data-field='change'>—</b> on a year earlier (<b data-draw='hl' data-where='metric=core' data-field='change'>—</b> excluding food and energy). After inflation, average weekly pay is <b data-draw='hl' data-where='metric=realwage' data-field='change'>—</b> year over year.</p>
+<div class='tr-card'><h3>Consumer prices by category</h3><p class='tr-note'>% change from the same month a year earlier. The Bank of Canada targets 2%, within a 1 to 3% range.</p>
+<div class='tr-chips' data-chart='cpi' data-redraw='c-cpi'><button class='tr-chip' data-key='cpi' aria-pressed='true'>All items</button><button class='tr-chip' data-key='cpi_core' aria-pressed='true'>Excluding food &amp; energy</button><button class='tr-chip' data-key='cpi_food' aria-pressed='true'>Food</button><button class='tr-chip' data-key='cpi_shel' aria-pressed='true'>Shelter</button><button class='tr-chip' data-key='cpi_rent' aria-pressed='false'>Rent</button><button class='tr-chip' data-key='cpi_mort' aria-pressed='false'>Mortgage interest</button><button class='tr-chip' data-key='cpi_rest' aria-pressed='false'>Restaurants</button><button class='tr-chip' data-key='cpi_trans' aria-pressed='false'>Transportation</button><button class='tr-chip' data-key='cpi_gas' aria-pressed='false'>Gasoline</button><button class='tr-chip' data-key='cpi_energy' aria-pressed='false'>Energy</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-cpi'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 18-10-0004-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Pay growth vs price growth</h3><p class='tr-note'>Average weekly earnings against the CPI, each % change from a year earlier. Spring 2020 earnings jumped because job losses hit low-paid workers hardest.</p>
+<div class='tr-chips' data-chart='wage' data-redraw='c-wage'><button class='tr-chip' data-key='awe' aria-pressed='true'>Average weekly earnings</button><button class='tr-chip' data-key='cpi' aria-pressed='true'>Consumer prices</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-wage'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 14-10-0223-01 and 18-10-0004-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='rates' hidden>
+<h2>Rates &amp; dollar</h2>
+<p class='tr-say'>The Bank of Canada's policy rate is <b data-draw='hl' data-where='metric=policy' data-field='latest'>—</b> and a posted 5-year fixed mortgage is <b data-draw='hl' data-where='metric=mort5' data-field='latest'>—</b>. The loonie buys <b data-draw='hl' data-where='metric=loonie' data-field='latest_label'>—</b>, <b data-draw='hl' data-where='metric=loonie' data-field='change'>—</b> on a year earlier.</p>
+<div class='tr-card'><h3>Interest rates</h3><p class='tr-note'>Policy rate at month end; prime and posted 5-year mortgage rates are monthly averages; 10-year bond yield is the last Wednesday of the month. Posted mortgage rates are list prices, usually above what borrowers pay.</p>
+<div class='tr-chips' data-chart='rates' data-redraw='c-rates'><button class='tr-chip' data-key='policy' aria-pressed='true'>Bank of Canada policy rate</button><button class='tr-chip' data-key='prime' aria-pressed='true'>Prime rate</button><button class='tr-chip' data-key='mort5' aria-pressed='true'>5-year fixed mortgage (posted)</button><button class='tr-chip' data-key='gov10y' aria-pressed='true'>10-year Government of Canada bond</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-rates'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Bank of Canada; Statistics Canada, table 10-10-0122-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Canadian dollar</h3><p class='tr-note'>Monthly average, US cents per Canadian dollar.</p>
+<div class='tr-chips' data-chart='cad' data-redraw='c-cad'><button class='tr-chip' data-key='cad' aria-pressed='true'>Canadian dollar (US cents)</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-cad'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 33-10-0163-01 (Bank of Canada rates).</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Energy prices</h3><p class='tr-note'>% change from January 2020.</p>
+<div class='tr-chips' data-chart='energy' data-redraw='c-energy'><button class='tr-chip' data-key='bcpi_energy' aria-pressed='true'>Energy commodities (US$)</button><button class='tr-chip' data-key='rmpi_crude' aria-pressed='true'>Crude oil &amp; bitumen</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-energy'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 10-10-0132-01 and 18-10-0268-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+</section>
+
+<section class='tr-sec' id='housing' hidden>
+<h2>Housing</h2>
+<p class='tr-say'>New home prices are <b data-draw='hl' data-where='metric=nhpi' data-field='change'>—</b> since January 2020 (Edmonton <b data-draw='hl' data-where='metric=nhpi_edm' data-field='change'>—</b>). A two-bedroom apartment in Edmonton rented for <b data-draw='hl' data-where='metric=rent_edm' data-field='latest_label'>—</b> in <b data-draw='hl' data-where='metric=rent_edm' data-field='latest_month_label'>—</b>, <b data-draw='hl' data-where='metric=rent_edm' data-field='change'>—</b> on the year before.</p>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>New home prices by city</h3><p class='tr-note'>New Housing Price Index, % change from January 2020. Resale prices (CREA) aren't openly available.</p>
+<div class='tr-chips' data-chart='nhpi' data-redraw='c-nhpi'><button class='tr-chip' data-key='nhpi' aria-pressed='true'>Canada</button><button class='tr-chip' data-key='nhpi_edm' aria-pressed='true'>Edmonton</button><button class='tr-chip' data-key='nhpi_cgy' aria-pressed='true'>Calgary</button><button class='tr-chip' data-key='nhpi_tor' aria-pressed='true'>Toronto</button><button class='tr-chip' data-key='nhpi_van' aria-pressed='true'>Vancouver</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-nhpi'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 18-10-0205-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Average two-bedroom rent</h3><p class='tr-note'>Purpose-built rentals, CMHC survey each October.</p>
+<div class='tr-chips' data-chart='rents' data-redraw='c-rents'><button class='tr-chip' data-key='rent_edm' aria-pressed='true'>Edmonton</button><button class='tr-chip' data-key='rent_cgy' aria-pressed='true'>Calgary</button><button class='tr-chip' data-key='rent_tor' aria-pressed='true'>Toronto</button><button class='tr-chip' data-key='rent_van' aria-pressed='true'>Vancouver</button><button class='tr-chip' data-key='rent_mtl' aria-pressed='true'>Montréal</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-rents'></div>
+<div class='nb-foot'><p class='nb-src'>Source: CMHC via Statistics Canada, table 34-10-0133-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Rent and mortgage costs</h3><p class='tr-note'>Housing parts of the CPI, % change from a year earlier.</p>
+<div class='tr-chips' data-chart='hcost' data-redraw='c-hcost'><button class='tr-chip' data-key='cpi_rent' aria-pressed='true'>Rent</button><button class='tr-chip' data-key='cpi_mort' aria-pressed='true'>Mortgage interest cost</button><button class='tr-chip' data-key='cpi_shel' aria-pressed='false'>All shelter</button><button class='tr-chip' data-key='cpi' aria-pressed='true'>All items</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-hcost'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 18-10-0004-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Housing starts</h3><p class='tr-note'>All areas, seasonally adjusted at annual rates, thousands of units.</p>
+<div class='tr-chips' data-chart='hs' data-redraw='c-hs'><button class='tr-chip' data-key='hs' aria-pressed='true'>Housing starts (annual rate)</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-hs'></div>
+<div class='nb-foot'><p class='nb-src'>Source: CMHC via Statistics Canada, table 34-10-0158-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+</section>
+
+<section class='tr-sec' id='finances' hidden>
+<h2>Household finances</h2>
+<p class='tr-say'>Households owe <b data-draw='hl' data-where='metric=debt' data-field='latest'>—</b> of a year's disposable income and spend <b data-draw='hl' data-where='metric=dsr' data-field='latest'>—</b> of income on debt payments. Consumer insolvencies over the past 12 months are <b data-draw='hl' data-where='metric=ins' data-field='change'>—</b> on the 12 months before.</p>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Household debt vs income</h3><p class='tr-note'>Credit market debt as a % of disposable income, quarterly, seasonally adjusted.</p>
+<div class='tr-chips' data-chart='debt' data-redraw='c-debt'><button class='tr-chip' data-key='debt_income' aria-pressed='true'>Debt as % of disposable income</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-debt'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 38-10-0238-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Share of income going to debt payments</h3><p class='tr-note'>Interest plus required principal as a % of disposable income, quarterly.</p>
+<div class='tr-chips' data-chart='dsr' data-redraw='c-dsr'><button class='tr-chip' data-key='dsr' aria-pressed='true'>All debt payments</button><button class='tr-chip' data-key='dsr_mortgage' aria-pressed='true'>Mortgage payments</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-dsr'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 11-10-0065-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+<div class='tr-card'><h3>Insolvency filings each month</h3><p class='tr-note'>Not seasonally adjusted. A proposal is a deal to repay part of what's owed instead of going bankrupt. Mortgage arrears (Canadian Bankers Association) aren't included.</p>
+<div class='tr-chips' data-chart='ins' data-redraw='c-ins'><button class='tr-chip' data-key='ins_cons' aria-pressed='true'>Consumer insolvencies</button><button class='tr-chip' data-key='ins_cons_prop' aria-pressed='true'>Consumer proposals</button><button class='tr-chip' data-key='ins_cons_bk' aria-pressed='true'>Consumer bankruptcies</button><button class='tr-chip' data-key='ins_bus' aria-pressed='false'>Business insolvencies</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-ins'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Office of the Superintendent of Bankruptcy.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='credit' hidden>
+<h2>Credit risk</h2>
+<p class='tr-say'>Our household credit stress index is <b data-draw='cr' data-field='stress'>—</b> standard deviations from normal, against <b data-draw='cr' data-field='stress_year_ago'>—</b> a year ago. A borrower renewing a 5-year fixed mortgage taken five years ago faces a payment <b data-draw='cr' data-field='shock'>—</b> different at today's posted rate.</p>
+<div class='nb-kpis'>
+<div class='nb-kpi'><h3>Credit stress index</h3><span class='tr-big tr-col dash-skeleton' data-draw='cr' data-field='stress'>—</span><p>0 = normal since mid-2021 · <span data-draw='cr' data-field='stress_month'>—</span></p></div>
+<div class='nb-kpi'><h3>Renewal payment shock</h3><span class='tr-big tr-col dash-skeleton' data-draw='cr' data-field='shock'>—</span><p><span data-draw='cr' data-field='pay_then'>—</span> → <span data-draw='cr' data-field='pay_now'>—</span> a month on $400K · <span data-draw='cr' data-field='shock_month'>—</span></p></div>
+<div class='nb-kpi'><h3>Insolvencies per 1,000 adults</h3><span class='tr-big dash-skeleton' data-draw='cr' data-field='ins_per1000'>—</span><p>last 12 months · <span class='tr-col' data-draw='cr' data-field='ins_yoy'>—</span> on a year</p></div>
+<div class='nb-kpi'><h3>Highest-rate province</h3><span class='tr-big dash-skeleton' data-draw='cr' data-field='top_province' style='font-size:var(--cds-font-size-heading)'>—</span><p><span data-draw='cr' data-field='top_per1000'>—</span> per 1,000 adults</p></div>
+</div>
+<div class='tr-card'><h3>Household credit stress index</h3><p class='tr-note'>Average of six readings, each measured in standard deviations from its July 2021 to present average: insolvencies (12 months, vs a year earlier), the 12-month change in the unemployment rate, people on EI (vs a year earlier), the posted 5-year mortgage rate, the debt service ratio, and real wage growth (flipped, so falling real wages add stress). Above zero means more stress than usual.</p>
+<div class='tr-chips' data-chart='stress' data-redraw='c-stress'><button class='tr-chip' data-key='index' aria-pressed='true'>Credit stress index</button><button class='tr-chip' data-key='c_ins' aria-pressed='false'>Insolvencies</button><button class='tr-chip' data-key='c_ur' aria-pressed='false'>Unemployment change</button><button class='tr-chip' data-key='c_ei' aria-pressed='false'>People on EI</button><button class='tr-chip' data-key='c_mort' aria-pressed='false'>Mortgage rate</button><button class='tr-chip' data-key='c_dsr' aria-pressed='false'>Debt service ratio</button><button class='tr-chip' data-key='c_wage' aria-pressed='false'>Real wages (inverted)</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-stress'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Northbound Economics calculation from Statistics Canada, Bank of Canada and OSB data.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Payment change at mortgage renewal</h3><p class='tr-note'>$400,000 mortgage, 25-year amortization, 5-year fixed at the posted rate; renewing five years later for the remaining 20 years at that month's posted rate. Posted rates exceed typical contract rates, so read this for direction and size.</p>
+<div class='tr-chips' data-chart='shock' data-redraw='c-shock'><button class='tr-chip' data-key='change_pct' aria-pressed='true'>Payment change at renewal</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-shock'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Northbound Economics calculation from Bank of Canada posted rates.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Posted 5-year rate: now vs five years earlier</h3><p class='tr-note'>The two rates behind the payment shock.</p>
+<div class='tr-chips' data-chart='shockrates' data-redraw='c-shockrates'><button class='tr-chip' data-key='rate_now' aria-pressed='true'>Rate at renewal (now)</button><button class='tr-chip' data-key='rate_then' aria-pressed='true'>Rate five years earlier</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-shockrates'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Bank of Canada.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+<div class='tr-card'><h3>Consumer insolvencies by province</h3><p class='tr-note'>Filings over the latest 12 months per 1,000 people aged 15 and over, and the change from the 12 months before.</p>
+<div class='tr-tablewrap'><table class='tr-table'><thead><tr><th>Province</th><th>Per 1,000 adults</th><th>Filings, 12 months</th><th>vs year before</th></tr></thead><tbody data-draw='insprov'></tbody></table></div>
+<div class='nb-foot'><p class='nb-src'>Source: Office of the Superintendent of Bankruptcy; Statistics Canada, table 14-10-0287-01 (population).</p></div></div>
+</section>
+
+<section class='tr-sec' id='provinces' hidden>
+<h2>Provinces</h2>
+<p class='tr-say'>How each province has moved since January 2020. Click a province on the map or in the table to add it to the trend chart.</p>
+<div class='tr-card'><h3>Map</h3>
+<label class='tr-ctl'>Colour by <select class='dash-select' id='tr-mapm' aria-label='Map measure'><option value='emp_chg'>Employment vs Jan 2020</option><option value='ur_last'>Unemployment rate</option><option value='ur_chg'>Unemployment vs Jan 2020</option><option value='ret_chg'>Retail sales vs Jan 2020</option><option value='ei_chg'>EI beneficiaries vs Jan 2020</option><option value='jvr_last'>Job vacancy rate</option><option value='hs_chg'>Housing starts vs 2019</option><option value='cpi_yoy'>Inflation, year over year</option></select></label>
+<div class='tr-map dash-skeleton' data-draw='provmap' role='group' aria-label='Tile map of provinces'></div>
+<p class='tr-note'>Green is better and red worse than the middle province. Territories aren't covered by these monthly surveys.</p></div>
+<div class='tr-card'><div class='tr-tablewrap'><table class='tr-table'><thead><tr><th>Province</th><th>Employment vs Jan 2020</th><th>Unemployment rate</th><th>Unemployment vs Jan 2020</th><th>Retail sales vs Jan 2020</th><th>EI beneficiaries vs Jan 2020</th><th>Job vacancy rate</th><th>Housing starts vs 2019</th><th>Inflation, year over year</th></tr></thead><tbody data-draw='provtable'></tbody></table></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada and CMHC. Employment, unemployment and inflation are for the latest jobs month; retail, EI and vacancies lag a month.</p></div></div>
+<div class='tr-card'><h3>Trends by province</h3>
+<label class='tr-ctl'>Measure <select class='dash-select' id='tr-pm' aria-label='Provincial measure'><option value='emp'>Employment, % change since Jan 2020</option><option value='ur'>Unemployment rate</option></select></label>
+<div class='tr-chips' data-chart='prov' data-redraw='c-prov'><button class='tr-chip' data-key='CA' aria-pressed='true'>Canada</button><button class='tr-chip' data-key='AB' aria-pressed='true'>Alberta</button><button class='tr-chip' data-key='BC' aria-pressed='true'>British Columbia</button><button class='tr-chip' data-key='ON' aria-pressed='true'>Ontario</button><button class='tr-chip' data-key='QC' aria-pressed='true'>Quebec</button><button class='tr-chip' data-key='MB' aria-pressed='false'>Manitoba</button><button class='tr-chip' data-key='SK' aria-pressed='false'>Saskatchewan</button><button class='tr-chip' data-key='NL' aria-pressed='false'>Newfoundland and Labrador</button><button class='tr-chip' data-key='NS' aria-pressed='false'>Nova Scotia</button><button class='tr-chip' data-key='NB' aria-pressed='false'>New Brunswick</button><button class='tr-chip' data-key='PE' aria-pressed='false'>Prince Edward Island</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-prov'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 14-10-0287-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</section>
+
+<section class='tr-sec' id='alberta' hidden>
+<h2>Alberta, Edmonton &amp; Calgary</h2>
+<p class='tr-say'>Edmonton's unemployment rate is <b data-draw='hl' data-where='metric=edm_ur' data-field='latest'>—</b> (Calgary <b data-draw='hl' data-where='metric=cgy_ur' data-field='latest'>—</b>, Canada <b data-draw='hl' data-where='metric=urate' data-field='latest'>—</b>). Edmonton prices are <b data-draw='hl' data-where='metric=cpi_edm' data-field='change'>—</b> on a year earlier, and Alberta consumer insolvencies over 12 months are <b data-draw='hl' data-where='metric=ins_ab' data-field='change'>—</b> on the year before.</p>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Unemployment rate</h3><p class='tr-note'>Seasonally adjusted. City figures are three-month moving averages.</p>
+<div class='tr-chips' data-chart='abur' data-redraw='c-abur'><button class='tr-chip' data-key='edm_ur' aria-pressed='true'>Edmonton</button><button class='tr-chip' data-key='cgy_ur' aria-pressed='true'>Calgary</button><button class='tr-chip' data-key='ab_ur' aria-pressed='false'>Alberta</button><button class='tr-chip' data-key='urate' aria-pressed='true'>Canada</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-abur'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 14-10-0287-01 and 14-10-0459-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Employment</h3><p class='tr-note'>% change from January 2020.</p>
+<div class='tr-chips' data-chart='abemp' data-redraw='c-abemp'><button class='tr-chip' data-key='edm_emp' aria-pressed='true'>Edmonton</button><button class='tr-chip' data-key='cgy_emp' aria-pressed='true'>Calgary</button><button class='tr-chip' data-key='ab_emp' aria-pressed='false'>Alberta</button><button class='tr-chip' data-key='emp' aria-pressed='true'>Canada</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-abemp'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, tables 14-10-0287-01 and 14-10-0459-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Inflation</h3><p class='tr-note'>Consumer Price Index, % change from a year earlier.</p>
+<div class='tr-chips' data-chart='abcpi' data-redraw='c-abcpi'><button class='tr-chip' data-key='cpi_edm' aria-pressed='true'>Edmonton</button><button class='tr-chip' data-key='cpi_cgy' aria-pressed='true'>Calgary</button><button class='tr-chip' data-key='cpi_ab' aria-pressed='false'>Alberta</button><button class='tr-chip' data-key='cpi_ca' aria-pressed='true'>Canada</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-abcpi'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 18-10-0004-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Housing starts</h3><p class='tr-note'>Seasonally adjusted at annual rates, thousands of units. City figures jump month to month.</p>
+<div class='tr-chips' data-chart='abhs' data-redraw='c-abhs'><button class='tr-chip' data-key='hs_edm' aria-pressed='true'>Edmonton</button><button class='tr-chip' data-key='hs_cgy' aria-pressed='true'>Calgary</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-abhs'></div>
+<div class='nb-foot'><p class='nb-src'>Source: CMHC via Statistics Canada, table 34-10-0156-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+<div class='tr-grid2'>
+<div class='tr-card'><h3>Energy prices</h3><p class='tr-note'>Bank of Canada energy commodity index in US dollars, % change from January 2020.</p>
+<div class='tr-chips' data-chart='abenergy' data-redraw='c-abenergy'><button class='tr-chip' data-key='bcpi_energy' aria-pressed='true'>Energy commodities (US$)</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-abenergy'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Statistics Canada, table 10-10-0132-01.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+<div class='tr-card'><h3>Alberta consumer insolvencies</h3><p class='tr-note'>Filed each month, not seasonally adjusted.</p>
+<div class='tr-chips' data-chart='abins' data-redraw='c-abins'><button class='tr-chip' data-key='ins_cons_ab' aria-pressed='true'>Alberta consumer insolvencies</button></div>
+<div class='tr-chart dash-skeleton' data-draw='c-abins'></div>
+<div class='nb-foot'><p class='nb-src'>Source: Office of the Superintendent of Bankruptcy.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div></div>
+</div>
+</section>
+</main>
+</div>
+
+<details class='tr-foot' id='notes'><summary>About Northbound Economics and this data</summary>
+<p>Northbound Economics is an illustrative research desk produced with Claude; it is not affiliated with any bank or institution, and nothing here is financial advice. The note, calls and forecasts are judgment and are labelled as such; every other figure comes from the public sources named under each chart. The data refreshes automatically on weekday mornings after Statistics Canada, Bank of Canada and OSB releases. Chart markers flag the COVID shutdowns (March to May 2020) and when the Bank of Canada began raising (March 2022) and cutting (June 2024) rates.</p>
+<p>Download the data behind this site: <a href='data/canada_national_monthly.csv'>national</a> · <a href='data/canada_provinces_monthly.csv'>provinces</a> · <a href='data/markets_trade.csv'>markets &amp; trade</a> · <a href='data/alberta.csv'>Alberta</a> · <a href='data/household_debt.csv'>household debt</a> · <a href='data/rents.csv'>rents</a> · <a href='data/rates.csv'>rates</a> · <a href='data/insolvency.csv'>insolvency</a>.</p>
+</details>
+<div class='site-foot'><span>© Northbound Economics</span><span>Data last updated <span data-updated>—</span></span></div>
+</div>
+</div>
+<script src="js/dash.js"></script>
+<script src="js/calcs.js"></script>
+<script src="js/calcs2.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/pro.js"></script>
+<script src="js/controls.js"></script>
+</body>
+</html>

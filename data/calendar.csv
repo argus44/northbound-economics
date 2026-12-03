@@ -1,0 +1,20 @@
+date,time_et,release,ref_period,key
+2026-12-04,08:30,Labour Force Survey,2026-11,lfs
+2026-12-09,09:45,Bank of Canada rate decision,2026-12,boc
+2026-12-14,08:30,Consumer Price Index,2026-11,cpi
+2026-12-16,08:30,Employment Insurance,2026-10,ei
+2026-12-18,08:30,Retail trade,2026-10,retail
+2026-12-23,08:30,GDP by industry,2026-10,gdp
+2026-12-23,08:30,Payroll employment and earnings,2026-10,seph
+2027-01-08,08:30,Labour Force Survey,2026-12,lfs
+2027-01-18,08:30,Consumer Price Index,2026-12,cpi
+2027-01-20,08:30,Employment Insurance,2026-11,ei
+2027-01-22,08:30,Retail trade,2026-11,retail
+2027-01-27,09:45,Bank of Canada rate decision and Monetary Policy Report,2027-01,boc
+2027-01-28,08:30,Payroll employment and earnings,2026-11,seph
+2027-01-29,08:30,GDP by industry,2026-11,gdp
+2027-02-05,08:30,Labour Force Survey,2027-01,lfs
+2027-02-15,08:30,Consumer Price Index,2027-01,cpi
+2027-02-19,08:30,Retail trade,2026-12,retail
+2027-02-19,08:30,Employment Insurance,2026-12,ei
+2027-02-25,08:30,Payroll employment and earnings,2026-12,seph

@@ -1,0 +1,53 @@
+{
+  "as_of": "2026-12-03",
+  "author": "Northbound Economics",
+  "headline": "An oil shock, not an inflation problem: hold rates and lend carefully",
+  "summary": "Headline inflation is above 3% because of fuel, while the economy underneath is cooling. We expect the Bank of Canada to hold at 2.5% on December 9 and see growth of about 1.2% this year.",
+  "sections": [
+    {
+      "title": "Inflation is a fuel story",
+      "text": "Consumer prices are up 3.1% on a year earlier, but gasoline is up 31% and energy 22%. Excluding food and energy, prices are up 1.8%, and over the last three months that measure has run at about 1.3% a year. The Middle East war is the source: as long as higher fuel costs do not spread into wages and services, this is a one-time jump in the price level, not lasting inflation."
+    },
+    {
+      "title": "Growth is stalling",
+      "text": "Real GDP fell 0.3% in September and shrank at about a 1% annual rate over the three months to September. Goods output is flat on a year ago. Retail sales are up 7.5% in dollars, but much of that is price."
+    },
+    {
+      "title": "The job market has turned softer",
+      "text": "Employment fell by about 115,000 over the past three months and the unemployment rate rose from 6.4% in the summer to 6.7%. Youth employment is down 2% on a year ago. Job vacancies are steady at 2.9% of positions, so this is a slowdown in hiring rather than mass layoffs."
+    },
+    {
+      "title": "Oil money is real but concentrated",
+      "text": "Exports are up 22% on a year ago, led by energy (+51%) and metals (+37%), and the monthly trade surplus is about $5 billion. The gains flow mainly to Alberta and resource producers; most households only see higher pump prices. Auto exports are down 1.5%, which keeps pressure on Ontario."
+    },
+    {
+      "title": "Household credit: cracks, not a crisis",
+      "text": "Debt payments take 14.5% of disposable income, stable over the year. Consumer insolvencies reached about 146,000 over the past 12 months, up 5% and above the 2019 level. New home prices are down 1.9% on a year ago and 4.3% in Toronto."
+    }
+  ],
+  "calls": [
+    {
+      "label": "Bank of Canada, December 9",
+      "view": "Hold at 2.50%",
+      "why": "Core inflation is below 2% and output is shrinking; a second hike now risks tightening into a slowdown. Risk: wage and services prices start chasing fuel costs."
+    },
+    {
+      "label": "Lending posture",
+      "view": "Defensive",
+      "why": "Stress-test variable-rate and high-debt borrowers for another 0.5 points; expect lower recoveries as consumer proposals run near 10,000 a month."
+    },
+    {
+      "label": "Regions",
+      "view": "Favour Alberta, caution on Ontario",
+      "why": "Energy income supports Alberta (Edmonton jobs +3% on a year); Ontario faces 7.3% unemployment, weak autos and falling home prices."
+    },
+    {
+      "label": "What would change our view",
+      "view": "Core inflation above 3%, or oil falling back",
+      "why": "Either would shift the rate call: the first toward more hikes, the second toward cuts in 2027."
+    }
+  ],
+  "disclaimer": "Northbound Economics is an illustrative research desk produced with Claude. Views and forecasts are judgment, not official statistics, and are not financial advice.",
+  "pdf": "/_blob/fa0b1eedab29e194b1bd1c2523dca5e7",
+  "pdf_date": "2026-12-03"
+}
