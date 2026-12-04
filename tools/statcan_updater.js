@@ -14,7 +14,7 @@ async function buildTracker() {
   const RG = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 10, 8: 13, 9: 15, 10: 16, 11: 19};
   for (const g of PROV) add(`ret|${g}|1`, 20100056, [RG[g], 1, 1, 2]);
   for (const ind of [2, 9, 15, 20, 21, 22, 23]) add(`ret|1|${ind}`, 20100056, [1, ind, 1, 2]);
-  for (const g of PROV.slice(1)) for (const ind of [2, 9, 15, 20, 21, 22, 23]) add(`ret|${g}|${ind}`, 20100056, [RG[g], ind, 1, 2]);
+  for (const g of PROV) for (const ind of [1, 2, 9, 15, 20, 21, 22, 23]) add(`retu|${g}|${ind}`, 20100056, [RG[g], ind, 1, 1], 120);
   add('ecom|1', 20100056, [1, 1, 2, 1]);
   for (const p of [2, 3, 75, 79, 81, 85, 176, 184, 285, 288]) add(`cpi|2|${p}`, 18100004, [2, p], 112);
   const CPG = {1: 2, 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 14, 8: 18, 9: 20, 10: 23, 11: 26};
@@ -47,7 +47,13 @@ async function buildTracker() {
   for (let i = 0; i < reqs.length; i += 60) {
     const ch = reqs.slice(i, i + 60);
     const res = await post('getDataFromCubePidCoordAndLatestNPeriods', ch.map((q) => ({productId: q.pid, coordinate: q.coord, latestN: q.n})));
-    res.forEach((x) => {
+    let res2 = res;
+    if (!Array.isArray(res)) {
+      // A whole batch fails when one table is locked (e.g. just before its release): retry one series at a time.
+      res2 = [];
+      for (const q of ch) { const r1 = await post('getDataFromCubePidCoordAndLatestNPeriods', [{productId: q.pid, coordinate: q.coord, latestN: q.n}]); if (Array.isArray(r1)) res2.push(...r1); else errors.push(q.k + ': ' + JSON.stringify(r1).slice(0, 100)); }
+    }
+    res2.forEach((x) => {
       if (x.status !== 'SUCCESS') { errors.push(JSON.stringify(x).slice(0, 150)); return; }
       const o = x.object; const k = key[o.productId + '|' + o.coordinate];
       if (!k) { errors.push('unmatched ' + o.productId + ' ' + o.coordinate); return; }
@@ -105,12 +111,13 @@ async function buildTracker() {
   });
   const snap = csv(['geo','emp_base','emp_last','ur_base','ur_last','ret_base','ret_last','jvr_base','jvr_last','ei_base','ei_last','hs_2019','hs_last12','cpi_yoy','pop_last'], snapRows);
 
-  // Provincial detail for the map: retail sales by store type ($ millions a month), CPI index,
+  // Provincial detail for the map: retail sales by store type (UNADJUSTED, $ millions a month; StatCan
+  // publishes provincial store types only unadjusted, so the map compares with the same month of 2019), CPI index,
   // job vacancy rate, regular EI beneficiaries and housing starts (thousands, annual rate)
   const STORE = [['tot', 1], ['food', 9], ['auto', 2], ['gm', 20], ['hlth', 21], ['gas', 22], ['cloth', 23], ['furn', 15]];
   const pdEnd = maxMonth(['lfs|1|3', 'ret|1|1', 'cpi|2|2']);
   const pdet = csv(['month', ...AB.flatMap((a) => [...STORE.map(([n]) => a + '_' + n), a + '_cpi', a + '_jvr', a + '_ei', a + '_hs'])],
-    range('2019-01', pdEnd).map((m) => [m, ...AB.flatMap((a, i) => [...STORE.map(([, ind]) => col(`ret|${i + 1}|${ind}`, 1, 1000, m)),
+    range('2019-01', pdEnd).map((m) => [m, ...AB.flatMap((a, i) => [...STORE.map(([, ind]) => col(`retu|${i + 1}|${ind}`, 1, 1000, m)),
       col(`cpi|${CPG[i + 1]}|2`, 1, 0, m), col(`jv|${i + 1}|3`, 1, 0, m), col(`ei|${i + 1}`, 0, 0, m), col(`hs|${i + 1}`, 1, 0, m)])]));
 
   // Rates, dollar, commodities, trade, new home prices (monthly)

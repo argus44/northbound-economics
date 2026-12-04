@@ -39,7 +39,7 @@
 <div class='nb-layout'>
 <div class='tr-bar'>
 <nav class='tr-tabs' role='tablist' aria-label='Sections'>
-<div class='nb-navgroup'><span>Overview</span><button class='tr-tab' role='tab' data-tab='briefing' aria-selected='true'>Briefing</button></div>
+<div class='nb-navgroup'><span>Overview</span><button class='tr-tab' role='tab' data-tab='briefing' aria-selected='true'>Briefing</button><button class='tr-tab' role='tab' data-tab='map' aria-selected='false'>Province map</button></div>
 <div class='nb-navgroup'><span>Activity</span><button class='tr-tab' role='tab' data-tab='spending' aria-selected='false'>Spending</button><button class='tr-tab' role='tab' data-tab='output' aria-selected='false'>GDP</button><button class='tr-tab' role='tab' data-tab='trade' aria-selected='false'>Trade</button><button class='tr-tab' role='tab' data-tab='business' aria-selected='false'>Small business</button></div>
 <div class='nb-navgroup'><span>Labour</span><button class='tr-tab' role='tab' data-tab='employment' aria-selected='false'>Employment</button><button class='tr-tab' role='tab' data-tab='unemployment' aria-selected='false'>Unemployment</button><button class='tr-tab' role='tab' data-tab='jobs' aria-selected='false'>Job postings</button></div>
 <div class='nb-navgroup'><span>Prices &amp; money</span><button class='tr-tab' role='tab' data-tab='prices' aria-selected='false'>Prices &amp; wages</button><button class='tr-tab' role='tab' data-tab='rates' aria-selected='false'>Rates &amp; dollar</button></div>
@@ -62,6 +62,30 @@
 <div class='nb-legend'><span><i style='background:color-mix(in srgb,var(--color-ok) 70%,var(--color-panel))'></i>Much better than normal</span><span><i style='background:color-mix(in srgb,var(--color-ok) 25%,var(--color-panel))'></i>Better</span><span><i style='background:var(--color-panel);border:1px solid var(--color-border-line)'></i>Normal</span><span><i style='background:color-mix(in srgb,var(--color-bad) 25%,var(--color-panel))'></i>Worse</span><span><i style='background:color-mix(in srgb,var(--color-bad) 70%,var(--color-panel))'></i>Much worse</span></div>
 <div class='nb-foot'><p class='nb-src'>Source: Northbound Economics calculation from Statistics Canada, Bank of Canada and OSB data.</p></div></div>
 <div class='tr-card tr-moves'><h3>Latest moves</h3><p class='tr-note'>Change from the previous month in each indicator's newest release, biggest surprises first. “Unusual” means at least twice the typical monthly change since 2022.</p><div class='tr-tablewrap'><table class='tr-table'><thead><tr><th>Indicator</th><th>Month</th><th>Level</th><th>Change on the month</th></tr></thead><tbody data-draw='changes'></tbody></table></div></div>
+</section>
+
+<section class='tr-sec' id='map' hidden>
+<h2>Province map</h2>
+<p class='tr-say'>Pick a measure, then click a province to see its trend against Canada. Green is better for the economy and red worse.</p>
+<div class='tr-card pm-card'>
+<div class='pm-wrap'>
+<div class='pm-left'>
+<div class='pm-map dash-skeleton' data-draw='pmap'></div>
+<div class='pm-legend' data-draw='pmap-legend'></div>
+<div class='pm-ctl' data-draw='pmap-ctl'></div>
+</div>
+<div class='pm-right'>
+<p class='pm-head dash-skeleton' data-draw='pmap-head'>—</p>
+<h3 id='pm-title'>&nbsp;</h3>
+<p class='tr-note' id='pm-note'></p>
+<div class='tr-chips' data-chart='pmap' data-redraw='pmap-chart'><button class='tr-chip' data-key='sel' aria-pressed='true'>Province</button><button class='tr-chip' data-key='ca' aria-pressed='true'>Canada</button></div>
+<div class='tr-chart dash-skeleton' data-draw='pmap-chart'></div>
+<div class='nb-foot'><p class='nb-src' id='pm-src'>Source: Statistics Canada.</p><div class='nb-dls'><button class='nb-dl' data-fmt='png' hidden>PNG</button><button class='nb-dl' data-fmt='csv' hidden>CSV</button></div></div>
+</div>
+</div>
+</div>
+<div class='tr-card'><h3>Ranking</h3><p class='tr-note'>Best to worst on the selected measure. Click a row to chart that province.</p>
+<div class='tr-tablewrap'><table class='tr-table pm-table'><thead><tr><th>Province</th><th id='pm-th'>Latest</th></tr></thead><tbody data-draw='pmap-table'></tbody></table></div></div>
 </section>
 
 <section class='tr-sec' id='spending' hidden>
@@ -308,7 +332,7 @@
 
 <details class='tr-foot' id='notes'><summary>About Northbound Economics and this data</summary>
 <p>Northbound Economics is an illustrative research desk produced with Claude; it is not affiliated with any bank or institution, and nothing here is financial advice. The note, calls and forecasts are judgment and are labelled as such; every other figure comes from the public sources named under each chart. The data refreshes automatically on weekday mornings after Statistics Canada, Bank of Canada and OSB releases. Chart markers flag the COVID shutdowns (March to May 2020) and when the Bank of Canada began raising (March 2022) and cutting (June 2024) rates.</p>
-<p>Download the data behind this site: <a href='data/canada_national_monthly.csv'>national</a> · <a href='data/canada_provinces_monthly.csv'>provinces</a> · <a href='data/markets_trade.csv'>markets &amp; trade</a> · <a href='data/alberta.csv'>Alberta</a> · <a href='data/household_debt.csv'>household debt</a> · <a href='data/rents.csv'>rents</a> · <a href='data/rates.csv'>rates</a> · <a href='data/insolvency.csv'>insolvency</a>.</p>
+<p>Download the data behind this site: <a href='data/canada_national_monthly.csv'>national</a> · <a href='data/canada_provinces_monthly.csv'>provinces</a> · <a href='data/markets_trade.csv'>markets &amp; trade</a> · <a href='data/alberta.csv'>Alberta</a> · <a href='data/household_debt.csv'>household debt</a> · <a href='data/rents.csv'>rents</a> · <a href='data/rates.csv'>rates</a> · <a href='data/insolvency.csv'>insolvency</a> · <a href='data/provincial_detail.csv'>provincial detail</a>.</p>
 </details>
 <div class='site-foot'><span>© Northbound Economics</span><span>Data last updated <span data-updated>—</span></span></div>
 </div>
@@ -318,6 +342,7 @@
 <script src="js/calcs2.js"></script>
 <script src="js/tracker.js"></script>
 <script src="js/pro.js"></script>
+<script src="js/provmap.js"></script>
 <script src="js/controls.js"></script>
 </body>
 </html>

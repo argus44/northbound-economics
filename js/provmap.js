@@ -1,0 +1,150 @@
+// Province map: a hex map of Canada coloured by the chosen measure, with a trend chart for the selected province.
+window.PM = {measure: 'spend', opt: 'tot', geo: 'AB'};
+(function () {
+  const NAME = {CA: 'Canada', NL: 'Newfoundland and Labrador', PE: 'Prince Edward Island', NS: 'Nova Scotia', NB: 'New Brunswick', QC: 'Quebec', ON: 'Ontario', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories', NU: 'Nunavut'};
+  const PROVS = ['NL', 'PE', 'NS', 'NB', 'QC', 'ON', 'MB', 'SK', 'AB', 'BC'];
+  // [row, column]; odd rows are shifted half a hex to the right
+  const HEX = {YT: [0, 1], NT: [0, 2], NU: [0, 3], BC: [1, 0], AB: [1, 1], SK: [1, 2], MB: [1, 3], ON: [1, 4], QC: [1, 5], NL: [1, 6], NB: [2, 6], PE: [2, 7], NS: [3, 6]};
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const mlab = (m) => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+  const back = (m, k) => TR.sh(m, -k);
+  const STORES = [['tot', 'All stores'], ['real', 'All stores, after inflation'], ['food', 'Food & beverage'], ['auto', 'Motor vehicles & parts'], ['gm', 'General merchandise'], ['hlth', 'Health & personal care'], ['gas', 'Gas stations'], ['cloth', 'Clothing & accessories'], ['furn', 'Furniture & electronics']];
+  const sg = (v, d = 1) => (v > 0 ? '+' : '') + v.toFixed(d);
+  // Each measure returns a value for (geo, month) or null.
+  const M = {
+    spend: {label: 'Consumer spending', unit: '%', dir: 1, center: 0, basis: 'compared with the same month of 2019', src: ['pdet'],
+      note: 'Retail sales, % change from the same month of 2019. Statistics Canada publishes store types by province only before seasonal adjustment, so each month is compared with the same month before the pandemic. “After inflation” divides by the province\'s CPI.',
+      phrase: (o) => 'retail spending (' + STORES.find((s) => s[0] === o)[1].toLowerCase() + ')',
+      val: (g, m, o) => { const R = PM.rows.pdet, a = R.get(m), b = R.get('2019' + m.slice(4)); if (!a || !b) return null;
+        if (o === 'real') { const x = a[g + '_tot'], y = b[g + '_tot'], c1 = a[g + '_cpi'], c0 = b[g + '_cpi']; return x != null && y && c1 && c0 ? ((x / c1) / (y / c0) - 1) * 100 : null; }
+        const x = a[g + '_' + o], y = b[g + '_' + o]; return x != null && y ? (x / y - 1) * 100 : null; },
+      fmt: (v) => sg(v) + '%', source: 'Statistics Canada, table 20-10-0056-01 (unadjusted) and 18-10-0004-01.'},
+    emp: {label: 'Employment', unit: '%', dir: 1, center: 0, basis: 'compared with January 2020', src: ['prov', 'nat'], note: 'Labour Force Survey, seasonally adjusted, % change from January 2020.',
+      phrase: () => 'employment',
+      val: (g, m) => { const v = PM.lfs(g, 'emp', m), b = PM.lfs(g, 'emp', '2020-01'); return v != null && b ? (v / b - 1) * 100 : null; },
+      fmt: (v) => sg(v) + '%', source: 'Statistics Canada, table 14-10-0287-01.'},
+    ur: {label: 'Unemployment rate', unit: 'level', dir: -1, center: 'CA', basis: '', src: ['prov', 'nat'], note: 'Labour Force Survey, seasonally adjusted. Colours compare each province with the Canadian rate.',
+      phrase: () => 'the unemployment rate', val: (g, m) => PM.lfs(g, 'ur', m), fmt: (v) => v.toFixed(1) + '%', source: 'Statistics Canada, table 14-10-0287-01.'},
+    cpi: {label: 'Inflation', unit: '%', pl: true, dir: 'target', center: 2, basis: 'on a year earlier', src: ['pdet'], note: 'Consumer Price Index, % change from a year earlier. Colours show distance from the Bank of Canada\'s 2% target.',
+      phrase: () => 'consumer prices',
+      val: (g, m) => { const a = PM.rows.pdet.get(m), b = PM.rows.pdet.get(back(m, 12)); const x = a && a[g + '_cpi'], y = b && b[g + '_cpi']; return x != null && y ? (x / y - 1) * 100 : null; },
+      fmt: (v) => sg(v) + '%', source: 'Statistics Canada, table 18-10-0004-01.'},
+    jvr: {label: 'Job vacancy rate', unit: 'level', dir: 1, center: 'CA', basis: '', src: ['pdet'], note: 'Vacant jobs as a % of all jobs, seasonally adjusted. Colours compare each province with Canada. No data for April to September 2020.',
+      phrase: () => 'the job vacancy rate', val: (g, m) => { const a = PM.rows.pdet.get(m); return a ? a[g + '_jvr'] : null; }, fmt: (v) => v.toFixed(1) + '%', source: 'Statistics Canada, table 14-10-0432-01.'},
+    ei: {label: 'People on EI', unit: '%', dir: -1, center: 0, basis: 'compared with January 2020', src: ['pdet'], note: 'Regular Employment Insurance beneficiaries, seasonally adjusted, % change from January 2020.',
+      phrase: () => 'the number of people on regular EI',
+      val: (g, m) => { const a = PM.rows.pdet.get(m), b = PM.rows.pdet.get('2020-01'); const x = a && a[g + '_ei'], y = b && b[g + '_ei']; return x != null && y ? (x / y - 1) * 100 : null; },
+      fmt: (v) => sg(v) + '%', source: 'Statistics Canada, table 14-10-0011-01.'},
+    hs: {label: 'Housing starts', unit: '%', pl: true, dir: 1, center: 0, basis: 'compared with the 2019 average', src: ['pdet'], note: 'Seasonally adjusted annual rate, three-month average, % change from the 2019 average.',
+      phrase: () => 'housing starts',
+      val: (g, m) => { let s = 0; for (let k = 0; k < 3; k++) { const a = PM.rows.pdet.get(back(m, k)); const v = a && a[g + '_hs']; if (v == null) return null; s += v; }
+        let b = 0, n = 0; for (let k = 1; k <= 12; k++) { const a = PM.rows.pdet.get('2019-' + String(k).padStart(2, '0')); const v = a && a[g + '_hs']; if (v != null) { b += v; n++; } }
+        return n && b ? ((s / 3) / (b / n) - 1) * 100 : null; },
+      fmt: (v) => sg(v) + '%', source: 'CMHC via Statistics Canada, table 34-10-0158-01.'},
+    ins: {label: 'Consumer insolvencies', unit: '%', pl: true, dir: -1, center: 0, basis: 'over 12 months, compared with the 12 months before', src: ['ins'], note: 'Consumer bankruptcies and proposals filed over the last 12 months, % change from the 12 months before. Not seasonally adjusted.',
+      phrase: () => 'consumer insolvencies',
+      val: (g, m) => { const c = g === 'CA' ? 'ins_cons' : 'ins_cons_' + g.toLowerCase(); let s = 0, p = 0;
+        for (let k = 0; k < 12; k++) { const a = PM.rows.ins.get(back(m, k)), b = PM.rows.ins.get(back(m, k + 12)); const x = a && a[c], y = b && b[c]; if (x == null || y == null) return null; s += x; p += y; }
+        return p ? (s / p - 1) * 100 : null; },
+      fmt: (v) => sg(v) + '%', source: 'Office of the Superintendent of Bankruptcy.'},
+  };
+  PM.M = M; PM.NAME = NAME;
+  const ready = () => { const st = M[PM.measure].src.map((s) => dash.data(s).status); if (st.includes('error')) return 'error'; return st.every((s) => s === 'ok') ? 'ok' : 'wait'; };
+  const prep = () => {
+    PM.rows = PM.rows || {};
+    for (const id of ['pdet', 'ins']) if (dash.data(id).status === 'ok' && !PM.rows[id]) PM.rows[id] = new Map(TR.num(id).map((r) => [r.month, r]));
+    if (dash.data('prov').status === 'ok' && dash.data('nat').status === 'ok' && !PM.lfsRows) {
+      PM.lfsRows = new Map(TR.num('prov').map((r) => [r.month, r]));
+      const nat = new Map(TR.num('nat').map((r) => [r.month, r]));
+      PM.lfs = (g, k, m) => { if (g === 'CA') { const r = nat.get(m); return r ? r[k === 'emp' ? 'emp' : 'urate'] : null; } const r = PM.lfsRows.get(m); return r ? r[g + '_' + k] : null; };
+    }
+  };
+  const months = () => { const s = new Set(); for (const id of ['pdet', 'ins']) if (PM.rows[id]) PM.rows[id].forEach((_, m) => s.add(m)); if (PM.lfsRows) PM.lfsRows.forEach((_, m) => s.add(m)); return [...s].filter((m) => m >= '2020-01').sort(); };
+  // Latest month with values for at least 8 provinces.
+  PM.latest = () => { const ms = months(); const ms_ = M[PM.measure]; for (let i = ms.length - 1; i >= 0; i--) { const n = PROVS.filter((g) => ms_.val(g, ms[i], PM.opt) != null).length; if (n >= 8) return ms[i]; } return null; };
+  const score = (v, ca) => { const d = M[PM.measure]; const c = d.center === 'CA' ? ca : d.center; return d.dir === 'target' ? -Math.abs(v - c) : (v - c) * d.dir; };
+  const RAMP = d3.interpolateRgbBasis(['#8c2d1e', '#d9774b', '#f1d9a6', '#f4f1e4', '#a9cdbd', '#3f8f88', '#0f4c6b']);
+  PM.color = (t) => RAMP((Math.max(-1, Math.min(1, t)) + 1) / 2);
+  const state = () => {
+    prep(); const d = M[PM.measure]; const m = PM.latest(); if (!m) return null;
+    const vals = {}; [...PROVS, 'CA'].forEach((g) => { vals[g] = d.val(g, m, PM.opt); });
+    const sc = PROVS.filter((g) => vals[g] != null).map((g) => Math.abs(score(vals[g], vals.CA)));
+    const span = Math.max(d3.max(sc) || 1, 0.5);
+    return {d, m, vals, span};
+  };
+  PM.redraw = () => ['pmap', 'pmap-head', 'pmap-ctl', 'pmap-legend', 'pmap-chart', 'pmap-table'].forEach((n) => dash.draw(n));
+  PM.pick = (g) => { PM.geo = g; PM.redraw(); };
+
+  dash.draw('pmap-ctl', (el) => {
+    el.replaceChildren();
+    const grp = (title, items, cur, on) => { const box = TR.cell('div', null, 'pm-grp'); box.appendChild(TR.cell('h4', title)); const list = TR.cell('div', null, 'pm-list'); box.appendChild(list);
+      items.forEach(([k, lab]) => { const b = TR.cell('button', lab, 'pm-opt'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === cur)); b.addEventListener('click', () => on(k)); list.appendChild(b); }); el.appendChild(box); };
+    grp('Measure', Object.entries(M).map(([k, v]) => [k, v.label]), PM.measure, (k) => { PM.measure = k; PM.redraw(); });
+    if (PM.measure === 'spend') grp('Store type', STORES, PM.opt, (k) => { PM.opt = k; PM.redraw(); });
+  });
+
+  dash.draw('pmap', (el) => {
+    const r = ready(); if (r === 'wait') return; el.classList.remove('dash-skeleton');
+    if (r === 'error') { TR.msg(el, 'The map could not load its data.'); return; }
+    const s = state(); if (!s) { TR.msg(el, 'No recent data for this measure.'); return; }
+    const W = Math.min(Math.max(el.clientWidth, 280), 560); const R = W / 16.2; const hw = Math.sqrt(3) * R; const H = R * 2 + 3 * 1.5 * R + 8;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'group').attr('aria-label', 'Hex map of provinces: ' + s.d.label);
+    const hex = (cx, cy) => d3.range(6).map((i) => { const a = Math.PI / 180 * (60 * i - 30); return [cx + (R - 1.5) * Math.cos(a), cy + (R - 1.5) * Math.sin(a)]; });
+    Object.entries(HEX).forEach(([g, [row, c]]) => {
+      const cx = hw / 2 + 4 + (c + (row % 2 ? 0.5 : 0)) * hw, cy = R + 4 + row * 1.5 * R;
+      const v = s.vals[g]; const has = v != null;
+      const gg = svg.append('g').attr('class', 'pm-hex' + (has ? '' : ' none') + (PM.geo === g ? ' sel' : ''));
+      const fill = has ? PM.color(score(v, s.vals.CA) / s.span) : 'var(--color-border-line)';
+      gg.append('path').attr('d', 'M' + hex(cx, cy).join('L') + 'Z').style('fill', fill);
+      const t = has ? score(v, s.vals.CA) / s.span : 0;
+      gg.append('text').attr('x', cx).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', has && Math.abs(t) > 0.55 ? '#fff' : 'var(--color-fg)').text(g);
+      gg.append('title').text(NAME[g] + ': ' + (has ? s.d.fmt(v) : 'not covered by this survey'));
+      if (has) { gg.attr('tabindex', 0).attr('role', 'button').attr('aria-label', NAME[g] + ', ' + s.d.fmt(v)).attr('aria-pressed', String(PM.geo === g)).on('click', () => PM.pick(g)).on('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); PM.pick(g); } }); }
+    });
+  });
+
+  dash.draw('pmap-legend', (el) => {
+    if (ready() !== 'ok') return; const s = state(); if (!s) { el.replaceChildren(); return; }
+    const d = s.d; el.replaceChildren();
+    const c = d.center === 'CA' ? s.vals.CA : d.center; const W = 240;
+    const bar = TR.cell('div', null, 'pm-bar'); bar.style.background = 'linear-gradient(90deg,' + d3.range(0, 1.01, 0.1).map((t) => PM.color(t * 2 - 1)).join(',') + ')'; bar.style.width = W + 'px';
+    const lab = TR.cell('div', null, 'pm-ticks'); lab.style.width = W + 'px';
+    let lo, hi;
+    if (d.dir === 'target') { lo = 'Far from ' + c + '%'; hi = 'Near ' + c + '% target'; }
+    else { const a = c - s.span * d.dir, b = c + s.span * d.dir; lo = d.fmt(a); hi = d.fmt(b); }
+    lab.append(TR.cell('span', 'Worse · ' + lo), TR.cell('span', d.dir === 'target' ? '' : (d.center === 'CA' ? 'Canada ' + d.fmt(c) : d.fmt(c))), TR.cell('span', hi + ' · Better'));
+    el.append(bar, lab);
+  });
+
+  dash.draw('pmap-head', (el) => {
+    if (ready() !== 'ok') return; const s = state(); el.classList.remove('dash-skeleton'); if (!s) { el.textContent = ''; return; }
+    let g = PM.geo; if (s.vals[g] == null) { g = 'CA'; }
+    const v = s.vals[g], d = s.d; el.replaceChildren();
+    const vb = d.pl ? ' were' : ' was'; const flat = d.unit === '%' && Math.abs(v) < 0.05;
+    el.append('In ', TR.cell('b', NAME[g]), ', as of ' + mlab(s.m) + ', ' + d.phrase(PM.opt) + vb + (flat ? ' ' : d.unit === '%' ? (v >= 0 ? ' up ' : ' down ') : ' '));
+    const b = TR.cell('b', flat ? 'unchanged' : d.unit === '%' ? Math.abs(v).toFixed(1) + '%' : d.fmt(v)); b.className = 'pm-num'; b.style.color = PM.color(score(v, s.vals.CA) / s.span * 1.3); el.appendChild(b);
+    el.append((d.basis ? ' ' + d.basis : '') + (g !== 'CA' && s.vals.CA != null ? ' (Canada: ' + d.fmt(s.vals.CA) + ').' : '.'));
+  });
+
+  dash.draw('pmap-chart', (el) => {
+    const r = ready(); if (r === 'wait') return; el.classList.remove('dash-skeleton'); if (r === 'error') { TR.msg(el, 'This chart could not load its data.'); return; }
+    prep(); const d = M[PM.measure]; const g = PM.geo; const ms = months();
+    const rows = ms.map((m) => ({month: m, sel: d.val(g, m, PM.opt), ca: g === 'CA' ? null : d.val('CA', m, PM.opt)}));
+    while (rows.length && rows[rows.length - 1].sel == null && rows[rows.length - 1].ca == null) rows.pop();
+    const box = document.querySelector('.tr-chips[data-chart=pmap]'); if (box) { const b = box.querySelector('[data-key=sel]'); if (b) b.textContent = NAME[g]; const c = box.querySelector('[data-key=ca]'); if (c) c.hidden = g === 'CA'; }
+    const note = document.getElementById('pm-note'); if (note) note.textContent = d.note;
+    const src = document.getElementById('pm-src'); if (src) src.textContent = 'Source: ' + d.source;
+    const ttl = document.getElementById('pm-title'); if (ttl) ttl.textContent = d.label + (PM.measure === 'spend' ? ': ' + STORES.find((x) => x[0] === PM.opt)[1].toLowerCase() : '') + ', ' + NAME[g];
+    TR.chart(el, {id: 'pmap', mode: 'level', zero: d.unit === '%', ref: d.dir === 'target' ? 2 : null, fmt: (v) => (d.unit === '%' ? (v > 0 ? '+' : '') + v + '%' : v + '%'), tfmt: d.fmt, aria: d.label + ' by month', rows, series: [{k: 'sel', label: NAME[g]}, {k: 'ca', label: 'Canada'}]});
+  });
+
+  dash.draw('pmap-table', (tb) => {
+    if (ready() !== 'ok') return; const s = state(); tb.replaceChildren(); if (!s) return;
+    const head = document.getElementById('pm-th'); if (head) head.textContent = s.d.label + ', ' + mlab(s.m);
+    const order = ['CA', ...PROVS.filter((g) => s.vals[g] != null).sort((a, b) => score(s.vals[b], s.vals.CA) - score(s.vals[a], s.vals.CA))];
+    order.forEach((g, i) => { const tr = document.createElement('tr'); tr.dataset.key = g; tr.className = (g === 'CA' ? 'ca' : '') + (PM.geo === g ? ' sel' : ''); tr.style.cursor = 'pointer'; tr.addEventListener('click', () => PM.pick(g));
+      tr.appendChild(TR.cell('td', g === 'CA' ? 'Canada' : i + '. ' + NAME[g]));
+      const td = TR.cell('td'); const sw = TR.cell('i', null, 'pm-sw'); sw.style.background = PM.color(score(s.vals[g], s.vals.CA) / s.span); td.append(sw, s.d.fmt(s.vals[g])); tr.appendChild(td); tb.appendChild(tr); });
+  });
+})();

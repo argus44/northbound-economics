@@ -4,7 +4,7 @@
   const FILES = {
     nat: 'canada_national_monthly.csv', prov: 'canada_provinces_monthly.csv', snap: 'canada_provinces_snapshot.csv',
     mkt: 'markets_trade.csv', ab: 'alberta.csv', hh: 'household_debt.csv', rents: 'rents.csv',
-    rates: 'rates.csv', ins: 'insolvency.csv', view: 'view.json', fcst: 'forecast.csv', cal: 'calendar.csv',
+    rates: 'rates.csv', ins: 'insolvency.csv', pdet: 'provincial_detail.csv', view: 'view.json', fcst: 'forecast.csv', cal: 'calendar.csv',
   };
   const store = {};
   const calcs = {};
