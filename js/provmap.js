@@ -1,10 +1,9 @@
-// Province map: a hex map of Canada coloured by the chosen measure, with a trend chart for the selected province.
+// Province map: a map of Canada coloured by the chosen measure, with a trend chart for the selected province.
 window.PM = {measure: 'spend', opt: 'tot', geo: 'AB'};
 (function () {
   const NAME = {CA: 'Canada', NL: 'Newfoundland and Labrador', PE: 'Prince Edward Island', NS: 'Nova Scotia', NB: 'New Brunswick', QC: 'Quebec', ON: 'Ontario', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories', NU: 'Nunavut'};
   const PROVS = ['NL', 'PE', 'NS', 'NB', 'QC', 'ON', 'MB', 'SK', 'AB', 'BC'];
   // [row, column]; odd rows are shifted half a hex to the right
-  const HEX = {YT: [0, 1], NT: [0, 2], NU: [0, 3], BC: [1, 0], AB: [1, 1], SK: [1, 2], MB: [1, 3], ON: [1, 4], QC: [1, 5], NL: [1, 6], NB: [2, 6], PE: [2, 7], NS: [3, 6]};
   const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const mlab = (m) => MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
   const back = (m, k) => TR.sh(m, -k);
@@ -83,24 +82,52 @@ window.PM = {measure: 'spend', opt: 'tot', geo: 'AB'};
     if (PM.measure === 'spend') grp('Store type', STORES, PM.opt, (k) => { PM.opt = k; PM.redraw(); });
   });
 
+  // Map shapes: Natural Earth 1:50m provinces, simplified (data/canada.topo.json).
+  PM.loadShapes = () => {
+    if (PM.shapes || PM.shapesLoading) return;
+    PM.shapesLoading = fetch('data/canada.topo.json').then((r) => r.json()).then((t) => { PM.shapes = topojson.feature(t, t.objects.can).features; dash.draw('pmap'); })
+      .catch(() => { PM.shapes = 'error'; dash.draw('pmap'); });
+  };
+  // Small Atlantic provinces get a label in the ocean with a leader line; offsets are in map widths.
+  const CALLOUT = {PE: [0.1, -0.035], NS: [0.085, 0.03], NB: [0.005, 0.075]};
   dash.draw('pmap', (el) => {
-    const r = ready(); if (r === 'wait') return; el.classList.remove('dash-skeleton');
-    if (r === 'error') { TR.msg(el, 'The map could not load its data.'); return; }
+    const r = ready(); if (r === 'wait') return;
+    PM.loadShapes(); if (!PM.shapes) return;
+    el.classList.remove('dash-skeleton');
+    if (r === 'error' || PM.shapes === 'error') { TR.msg(el, 'The map could not load.'); return; }
     const s = state(); if (!s) { TR.msg(el, 'No recent data for this measure.'); return; }
-    const W = Math.min(Math.max(el.clientWidth, 280), 560); const R = W / 16.2; const hw = Math.sqrt(3) * R; const H = R * 2 + 3 * 1.5 * R + 8;
+    const W = Math.min(Math.max(el.clientWidth, 280), 620), H = Math.round(W * 0.86);
+    const fc = {type: 'FeatureCollection', features: PM.shapes};
+    const proj = d3.geoConicConformal().rotate([96, 0]).parallels([49, 77]).fitExtent([[4, 4], [W - Math.round(W * 0.1) - 4, H - 4]], fc);
+    const path = d3.geoPath(proj);
     el.replaceChildren();
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'group').attr('aria-label', 'Hex map of provinces: ' + s.d.label);
-    const hex = (cx, cy) => d3.range(6).map((i) => { const a = Math.PI / 180 * (60 * i - 30); return [cx + (R - 1.5) * Math.cos(a), cy + (R - 1.5) * Math.sin(a)]; });
-    Object.entries(HEX).forEach(([g, [row, c]]) => {
-      const cx = hw / 2 + 4 + (c + (row % 2 ? 0.5 : 0)) * hw, cy = R + 4 + row * 1.5 * R;
-      const v = s.vals[g]; const has = v != null;
-      const gg = svg.append('g').attr('class', 'pm-hex' + (has ? '' : ' none') + (PM.geo === g ? ' sel' : ''));
-      const fill = has ? PM.color(score(v, s.vals.CA) / s.span) : 'var(--color-border-line)';
-      gg.append('path').attr('d', 'M' + hex(cx, cy).join('L') + 'Z').style('fill', fill);
-      const t = has ? score(v, s.vals.CA) / s.span : 0;
-      gg.append('text').attr('x', cx).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', has && Math.abs(t) > 0.55 ? '#fff' : 'var(--color-fg)').text(g);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'group').attr('aria-label', 'Map of Canada by province: ' + s.d.label);
+    const fillOf = (g) => { const v = s.vals[g]; return v != null ? PM.color(score(v, s.vals.CA) / s.span) : null; };
+    const shapes = svg.append('g');
+    const order = [...PM.shapes].sort((a, b) => (a.id === PM.geo) - (b.id === PM.geo));
+    order.forEach((f) => {
+      const g = f.id; const v = s.vals[g]; const has = v != null;
+      const gg = shapes.append('g').attr('class', 'pm-shape' + (has ? '' : ' none') + (PM.geo === g ? ' sel' : ''));
+      gg.append('path').attr('d', path(f)).style('fill', has ? fillOf(g) : 'var(--color-border-line)');
       gg.append('title').text(NAME[g] + ': ' + (has ? s.d.fmt(v) : 'not covered by this survey'));
-      if (has) { gg.attr('tabindex', 0).attr('role', 'button').attr('aria-label', NAME[g] + ', ' + s.d.fmt(v)).attr('aria-pressed', String(PM.geo === g)).on('click', () => PM.pick(g)).on('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); PM.pick(g); } }); }
+      if (has) gg.attr('tabindex', 0).attr('role', 'button').attr('aria-label', NAME[g] + ', ' + s.d.fmt(v)).attr('aria-pressed', String(PM.geo === g))
+        .on('click', () => PM.pick(g)).on('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); PM.pick(g); } });
+    });
+    const labels = svg.append('g').attr('class', 'pm-labels');
+    PM.shapes.forEach((f) => {
+      const g = f.id; const has = s.vals[g] != null; let [x, y] = path.centroid(f);
+      if (g === 'NU') { [x, y] = proj([-92, 66]); } if (g === 'NT') { [x, y] = proj([-120, 64]); } if (g === 'QC') { [x, y] = proj([-72, 51]); } if (g === 'ON') { [x, y] = proj([-86, 50]); } if (g === 'NL') { [x, y] = proj([-62, 53.5]); } if (g === 'BC') { [x, y] = proj([-124, 54.5]); }
+      const c = CALLOUT[g];
+      const lg = labels.append('g').attr('class', 'pm-lab' + (has ? '' : ' none'));
+      if (c) {
+        const lx = x + c[0] * W, ly = y + c[1] * W;
+        lg.append('line').attr('x1', x).attr('y1', y).attr('x2', lx).attr('y2', ly);
+        const dot = lg.append('circle').attr('cx', lx).attr('cy', ly).attr('r', Math.max(9, W / 42)).attr('class', 'pm-dot' + (PM.geo === g ? ' sel' : '')).style('fill', has ? fillOf(g) : 'var(--color-border-line)');
+        if (has) dot.on('click', () => PM.pick(g)).append('title').text(NAME[g] + ': ' + s.d.fmt(s.vals[g]));
+        x = lx; y = ly;
+      }
+      lg.append('text').attr('x', x).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'middle').text(g);
+      if (has && !c && W >= 420) lg.append('text').attr('class', 'pm-val').attr('x', x).attr('y', y + 13).attr('dy', '0.35em').attr('text-anchor', 'middle').text(s.d.fmt(s.vals[g]));
     });
   });
 
