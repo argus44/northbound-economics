@@ -1,53 +1,53 @@
 {
- "as_of": "2026-12-04",
+ "as_of": "2026-12-10",
  "author": "Northbound Economics",
- "headline": "A better jobs month, not a turn: hold rates and stay selective",
- "summary": "Unemployment fell to 6.4% in November as employment rose by 24,000, but participation slipped to 64.7% and jobs are still down about 49,000 since August. Inflation remains a fuel story, so we still expect the Bank of Canada to hold at 2.5% on December 9.",
+ "headline": "The Bank hiked to 2.75% and called it neutral: plan for rates to stay here",
+ "summary": "The Bank of Canada raised its policy rate a quarter point to 2.75% on December 9, its second hike in a row. We had expected a hold. The Governor framed the move as taking stimulus out, not slowing the economy, and placed the rate in the middle of the Bank's neutral range, so we now expect it to stay at 2.75% through 2027. Prime-linked borrowers pay more from this week.",
  "sections": [
   {
-   "title": "Inflation is a fuel story",
-   "text": "Consumer prices are up 3.1% on a year earlier, but gasoline is up 31% and energy 22%. Excluding food and energy, prices are up 1.8%, and over the last three months that measure has run at about 1.3% a year. The Middle East war is the source: as long as higher fuel costs do not spread into wages and services, this is a one-time jump in the price level, not lasting inflation."
+   "title": "What the Bank did and why",
+   "text": "The policy rate is now 2.75%, up from 2.50% after October and 2.25% before that. The Bank said the economy has held up better than expected while inflation is too high, and that removing stimulus lowers the risk that high energy prices spread to other goods and services. It dropped October's wording about possibly raising rates further, which reads as a pause, not a hiking cycle."
   },
   {
-   "title": "Growth is stalling",
-   "text": "Real GDP fell 0.3% in September and shrank at about a 1% annual rate over the three months to September. Goods output is flat on a year ago. Retail sales are up 7.5% in dollars, but much of that is price."
+   "title": "Inflation is still mostly fuel",
+   "text": "Consumer prices are up 3.1% on a year earlier, but gasoline is up about 31%. Excluding food and energy, prices are up 1.8%. The Bank is acting on the risk that fuel costs feed into wages and services, not on evidence that they already have. November CPI on December 14 is the next test."
   },
   {
-   "title": "The job market has turned softer",
-   "text": "Employment rose by about 24,000 in November and the unemployment rate dropped from 6.7% to 6.4%. Part of that drop came from fewer people looking for work: participation edged down to 64.7%. Over three months employment is still down about 49,000, and youth employment is down 3.3% on a year ago. Job vacancies are steady at 2.9% of positions, so this remains a hiring slowdown rather than mass layoffs."
+   "title": "Jobs firmer, growth still soft",
+   "text": "Unemployment fell to 6.4% in November as employment rose about 24,000, though participation slipped to 64.7% and jobs are still down about 49,000 since August. Real GDP shrank at about a 1% annual rate over the three months to September. The October GDP figure arrives December 23."
   },
   {
-   "title": "Oil money is real but concentrated",
-   "text": "Exports are up 22% on a year ago, led by energy (+51%) and metals (+37%), and the monthly trade surplus is about $5 billion. The gains flow mainly to Alberta and resource producers; most households only see higher pump prices. Auto exports are down 1.5%, which keeps pressure on Ontario."
+   "title": "Trade and the regions",
+   "text": "Exports were up about 18% on a year earlier in October, with energy up 58%, while auto exports fell 2%. That keeps the gains in Alberta and resource provinces and the pressure on Ontario, where unemployment is 7.2% against 6.9% in Alberta."
   },
   {
-   "title": "Household credit: cracks, not a crisis",
-   "text": "Debt payments take 14.5% of disposable income, stable over the year. Consumer insolvencies reached about 146,000 over the past 12 months, up 5% and above the 2019 level. New home prices are down 1.9% on a year ago and 4.3% in Toronto."
+   "title": "Household credit after the hike",
+   "text": "Prime rises a quarter point with the policy rate, so variable-rate mortgages, HELOCs and lines of credit cost more right away. Consumer insolvencies totalled about 146,000 over the 12 months to October, up 5% on the year before, with proposals near 9,700 a month. Debt payments take 14.5% of disposable income, and this hike will add to that over the next few quarters."
   }
  ],
  "calls": [
   {
-   "label": "Bank of Canada, December 9",
-   "view": "Hold at 2.50%",
-   "why": "Core inflation is below 2% and output shrank in the third quarter; one firmer jobs report does not change that. Risk: wage and services prices start chasing fuel costs."
+   "label": "Bank of Canada, January 27",
+   "view": "Hold at 2.75%",
+   "why": "The Bank calls 2.75% the middle of neutral and removed its hiking bias. We wrongly expected a hold on December 9; we now see the rate on hold through 2027 unless core inflation rises."
   },
   {
    "label": "Lending posture",
    "view": "Defensive",
-   "why": "Stress-test variable-rate and high-debt borrowers for another 0.5 points; expect lower recoveries as consumer proposals run near 10,000 a month."
+   "why": "Re-run affordability for variable-rate and HELOC borrowers at the new prime, and stress-test them for another 0.5 points. Expect more payment-relief requests in the first quarter."
   },
   {
    "label": "Regions",
    "view": "Favour Alberta, caution on Ontario",
-   "why": "Energy income supports Alberta, where unemployment fell to 6.9% and Calgary jobs are up 5.8% on a year; Edmonton jobs are up 0.7%. Ontario unemployment is still 7.2%, with weak autos and falling home prices."
+   "why": "Energy income still supports Alberta, where unemployment is 6.9%. Ontario unemployment is 7.2%, with weak autos and falling new home prices, and higher borrowing costs hit its larger mortgages hardest."
   },
   {
    "label": "What would change our view",
    "view": "Core inflation above 3%, or oil falling back",
-   "why": "Either would shift the rate call: the first toward more hikes, the second toward cuts in 2027."
+   "why": "The first would bring more hikes in 2027; the second would open the door to cuts."
   }
  ],
  "disclaimer": "Northbound Economics is an illustrative research desk produced with Claude. Views and forecasts are judgment, not official statistics, and are not financial advice.",
- "pdf": "/_blob/5427d5f60d12616a64a2cdc4d1e894e0",
- "pdf_date": "Dec 4, 2026"
+ "pdf": "/_blob/f52a872c5c03f01d79e65501e01ffa28",
+ "pdf_date": "Dec 10, 2026"
 }
