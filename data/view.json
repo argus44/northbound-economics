@@ -1,16 +1,16 @@
 {
- "as_of": "2026-12-10",
+ "as_of": "2026-12-14",
  "author": "Northbound Economics",
- "headline": "The Bank hiked to 2.75% and called it neutral: plan for rates to stay here",
- "summary": "The Bank of Canada raised its policy rate a quarter point to 2.75% on December 9, its second hike in a row. We had expected a hold. The Governor framed the move as taking stimulus out, not slowing the economy, and placed the rate in the middle of the Bank's neutral range, so we now expect it to stay at 2.75% through 2027. Prime-linked borrowers pay more from this week.",
+ "headline": "Fuel-driven inflation cooled to 2.4% in November: a reason for the Bank to hold at 2.75%",
+ "summary": "Consumer prices rose 2.4% on a year earlier in November, down from 3.1% in October, as gasoline fell about 14% in the month. Prices excluding food and energy rose 1.9%, little changed and below the Bank's 2% target. That supports our view that the December 9 hike to 2.75% was the last for now: with fuel no longer pushing headline inflation up, we expect the rate to hold at 2.75% through 2027. For lenders, borrowing costs stay higher but are unlikely to rise further soon.",
  "sections": [
   {
    "title": "What the Bank did and why",
-   "text": "The policy rate is now 2.75%, up from 2.50% after October and 2.25% before that. The Bank said the economy has held up better than expected while inflation is too high, and that removing stimulus lowers the risk that high energy prices spread to other goods and services. It dropped October's wording about possibly raising rates further, which reads as a pause, not a hiking cycle."
+   "text": "The policy rate is 2.75% after the December 9 hike, up from 2.50% after October and 2.25% before that. The Bank said it was removing stimulus to keep high energy prices from spreading to other goods and services, and it dropped October's wording about possibly raising rates further. November's inflation figures, the first since the hike, show no sign of that spread, which reads as a pause, not a hiking cycle."
   },
   {
-   "title": "Inflation is still mostly fuel",
-   "text": "Consumer prices are up 3.1% on a year earlier, but gasoline is up about 31%. Excluding food and energy, prices are up 1.8%. The Bank is acting on the risk that fuel costs feed into wages and services, not on evidence that they already have. November CPI on December 14 is the next test."
+   "title": "Inflation cools as fuel eases",
+   "text": "Consumer prices were up 2.4% on a year earlier in November, from 3.1% in October, and fell 0.6% in the month. Gasoline is still up about 11% on the year, down from 31%, after a 14% drop in November. Excluding food and energy, prices are up 1.9% (1.8% in October). Food inflation eased to 2.0% and rent to 1.4%. December CPI on January 18 will show whether the fuel decline holds."
   },
   {
    "title": "Jobs firmer, growth still soft",
@@ -18,18 +18,18 @@
   },
   {
    "title": "Trade and the regions",
-   "text": "Exports were up about 18% on a year earlier in October, with energy up 58%, while auto exports fell 2%. That keeps the gains in Alberta and resource provinces and the pressure on Ontario, where unemployment is 7.2% against 6.9% in Alberta."
+   "text": "Exports were up about 18% on a year earlier in October, with energy up 58%, while auto exports fell 2%. That keeps the gains in Alberta and resource provinces and the pressure on Ontario, where unemployment is 7.2% against 6.9% in Alberta. Inflation is now 2.7% in Alberta (2.7% in Edmonton, 2.6% in Calgary), down from 3.3%, and 1.9% in Ontario."
   },
   {
    "title": "Household credit after the hike",
-   "text": "Prime rises a quarter point with the policy rate, so variable-rate mortgages, HELOCs and lines of credit cost more right away. Consumer insolvencies totalled about 146,000 over the 12 months to October, up 5% on the year before, with proposals near 9,700 a month. Debt payments take 14.5% of disposable income, and this hike will add to that over the next few quarters."
+   "text": "Prime is 4.70% and the posted 5-year mortgage rate 6.19%, so variable-rate mortgages, HELOCs and lines of credit cost more than before the hike. Consumer insolvencies totalled about 146,000 over the 12 months to October, up 5% on the year before, with proposals near 9,700 a month. Debt payments take 14.5% of disposable income, and the hike will add to that over the next few quarters. Lower fuel prices give household budgets some relief."
   }
  ],
  "calls": [
   {
    "label": "Bank of Canada, January 27",
    "view": "Hold at 2.75%",
-   "why": "The Bank calls 2.75% the middle of neutral and removed its hiking bias. We wrongly expected a hold on December 9; we now see the rate on hold through 2027 unless core inflation rises."
+   "why": "November inflation fell to 2.4% with core at 1.9%, and the Bank calls 2.75% the middle of neutral. We see the rate on hold through 2027 unless core inflation rises."
   },
   {
    "label": "Lending posture",
@@ -39,7 +39,7 @@
   {
    "label": "Regions",
    "view": "Favour Alberta, caution on Ontario",
-   "why": "Energy income still supports Alberta, where unemployment is 6.9%. Ontario unemployment is 7.2%, with weak autos and falling new home prices, and higher borrowing costs hit its larger mortgages hardest."
+   "why": "Energy income still supports Alberta, where unemployment is 6.9% and inflation eased to 2.7%. Ontario unemployment is 7.2%, with weak autos and falling new home prices, and higher borrowing costs hit its larger mortgages hardest."
   },
   {
    "label": "What would change our view",
@@ -48,6 +48,6 @@
   }
  ],
  "disclaimer": "Northbound Economics is an illustrative research desk produced with Claude. Views and forecasts are judgment, not official statistics, and are not financial advice.",
- "pdf": "/_blob/f52a872c5c03f01d79e65501e01ffa28",
- "pdf_date": "Dec 10, 2026"
+ "pdf": "/_blob/ff0711817a43655b8d12e601d3ccfd3e",
+ "pdf_date": "Dec 14, 2026"
 }
