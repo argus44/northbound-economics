@@ -1,53 +1,57 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-23",
  "author": "Northbound Economics",
- "headline": "Fuel-driven inflation cooled to 2.4% in November: a reason for the Bank to hold at 2.75%",
- "summary": "Consumer prices rose 2.4% on a year earlier in November, down from 3.1% in October, as gasoline fell about 14% in the month. Prices excluding food and energy rose 1.9%, little changed and below the Bank's 2% target. That supports our view that the December 9 hike to 2.75% was the last for now: with fuel no longer pushing headline inflation up, we expect the rate to hold at 2.75% through 2027. For lenders, borrowing costs stay higher but are unlikely to rise further soon.",
+ "headline": "October GDP rose 0.2%: the economy is flat, not shrinking, and the Bank can hold at 2.75%",
+ "summary": "Real GDP rose 0.2% in October after a revised 0.3% fall in September, so output is roughly flat over the past three months and 1.9% above a year earlier. Goods production rebounded 1.2% while services slipped 0.2%. Payrolls rose about 19,000 in October and average weekly earnings were up 3.8% on the year. With inflation at 2.4% and core at 1.9%, the picture is a stalled but not contracting economy, which fits our call that the Bank holds at 2.75% through 2027. For lenders, the risk is slow income growth against higher borrowing costs, not a sharp downturn.",
  "sections": [
   {
    "title": "What the Bank did and why",
-   "text": "The policy rate is 2.75% after the December 9 hike, up from 2.50% after October and 2.25% before that. The Bank said it was removing stimulus to keep high energy prices from spreading to other goods and services, and it dropped October's wording about possibly raising rates further. November's inflation figures, the first since the hike, show no sign of that spread, which reads as a pause, not a hiking cycle."
+   "text": "The policy rate is 2.75% after the December 9 hike, up from 2.50% after October and 2.25% before that. The Bank said it was removing stimulus to keep high energy prices from spreading to other goods and services, and it dropped October's wording about possibly raising rates further. November's inflation figures and October's flat-to-modest growth both read as a pause, not a hiking cycle."
+  },
+  {
+   "title": "Growth: flat, with revisions up",
+   "text": "Real GDP rose 0.2% in October, led by a 1.2% rebound in goods production, while services output fell 0.2%. September was revised to a 0.3% drop, and earlier months of 2026 were revised up slightly. Output over the three months to October was close to flat (about +0.1% annualized), after shrinking at about a 0.7% rate over the three months to September. Even with no growth in November and December, 2026 would average about 1.4% growth, so we have raised our 2026 forecast from 1.2% to 1.4%. November GDP arrives January 29."
   },
   {
    "title": "Inflation cools as fuel eases",
-   "text": "Consumer prices were up 2.4% on a year earlier in November, from 3.1% in October, and fell 0.6% in the month. Gasoline is still up about 11% on the year, down from 31%, after a 14% drop in November. Excluding food and energy, prices are up 1.9% (1.8% in October). Food inflation eased to 2.0% and rent to 1.4%. December CPI on January 18 will show whether the fuel decline holds."
+   "text": "Consumer prices were up 2.4% on a year earlier in November, from 3.1% in October, and fell 0.6% in the month as gasoline dropped about 14%. Excluding food and energy, prices are up 1.9% (1.8% in October). Food inflation eased to 2.0% and rent to 1.4%. December CPI on January 18 will show whether the fuel decline holds."
   },
   {
-   "title": "Jobs firmer, growth still soft",
-   "text": "Unemployment fell to 6.4% in November as employment rose about 24,000, though participation slipped to 64.7% and jobs are still down about 49,000 since August. Real GDP shrank at about a 1% annual rate over the three months to September. The October GDP figure arrives December 23."
+   "title": "Jobs and pay",
+   "text": "Unemployment fell to 6.4% in November as employment rose about 24,000, though jobs are still down about 49,000 since August. Payroll employment rose about 19,000 in October, and average weekly earnings reached $1,360, up 3.8% on a year earlier, which still outpaces inflation. Job vacancies fell to about 515,000 in October, a 2.8% vacancy rate, from 2.9% in September, so hiring demand is cooling slowly rather than collapsing."
   },
   {
    "title": "Trade and the regions",
-   "text": "Exports were up about 18% on a year earlier in October, with energy up 58%, while auto exports fell 2%. That keeps the gains in Alberta and resource provinces and the pressure on Ontario, where unemployment is 7.2% against 6.9% in Alberta. Inflation is now 2.7% in Alberta (2.7% in Edmonton, 2.6% in Calgary), down from 3.3%, and 1.9% in Ontario."
+   "text": "Exports were up about 18% on a year earlier in October, with energy up 58%, while auto exports fell 2%. That keeps the gains in Alberta and resource provinces and the pressure on Ontario, where unemployment is 7.2% against 6.9% in Alberta. Alberta's job vacancy rate is 3.3% against 2.5% in Ontario, another sign that labour demand is stronger in the West. Inflation is 2.7% in Alberta and 1.9% in Ontario."
   },
   {
    "title": "Household credit after the hike",
-   "text": "Prime is 4.70% and the posted 5-year mortgage rate 6.19%, so variable-rate mortgages, HELOCs and lines of credit cost more than before the hike. Consumer insolvencies totalled about 146,000 over the 12 months to October, up 5% on the year before, with proposals near 9,700 a month. Debt payments take 14.5% of disposable income, and the hike will add to that over the next few quarters. Lower fuel prices give household budgets some relief."
+   "text": "Prime averaged 4.78% so far in December as the hike passes through, up from 4.70% in November, and the posted 5-year mortgage rate is 6.19%, so variable-rate mortgages, HELOCs and lines of credit cost more than before the hike. Consumer insolvencies totalled about 146,000 over the 12 months to October, up 5% on the year before, with proposals near 9,700 a month. Debt payments take 14.5% of disposable income, and the hike will add to that over the next few quarters. Wage gains near 4% and lower fuel prices give household budgets some relief."
   }
  ],
  "calls": [
   {
    "label": "Bank of Canada, January 27",
    "view": "Hold at 2.75%",
-   "why": "November inflation fell to 2.4% with core at 1.9%, and the Bank calls 2.75% the middle of neutral. We see the rate on hold through 2027 unless core inflation rises."
+   "why": "Inflation is 2.4% with core at 1.9%, and October GDP shows a flat economy rather than one overheating or falling into recession. We see the rate on hold through 2027 unless core inflation rises."
   },
   {
    "label": "Lending posture",
    "view": "Defensive",
-   "why": "Re-run affordability for variable-rate and HELOC borrowers at the new prime, and stress-test them for another 0.5 points. Expect more payment-relief requests in the first quarter."
+   "why": "Re-run affordability for variable-rate and HELOC borrowers at the new prime, and stress-test them for another 0.5 points. Expect more payment-relief requests in the first quarter, though steady wage growth limits the damage."
   },
   {
    "label": "Regions",
    "view": "Favour Alberta, caution on Ontario",
-   "why": "Energy income still supports Alberta, where unemployment is 6.9% and inflation eased to 2.7%. Ontario unemployment is 7.2%, with weak autos and falling new home prices, and higher borrowing costs hit its larger mortgages hardest."
+   "why": "Energy income and a 3.3% job vacancy rate support Alberta, where unemployment is 6.9%. Ontario unemployment is 7.2% and its vacancy rate 2.5%, with weak autos and falling new home prices, and higher borrowing costs hit its larger mortgages hardest."
   },
   {
    "label": "What would change our view",
    "view": "Core inflation above 3%, or oil falling back",
-   "why": "The first would bring more hikes in 2027; the second would open the door to cuts."
+   "why": "The first would bring more hikes in 2027; the second, or GDP turning down again in November, would open the door to cuts."
   }
  ],
  "disclaimer": "Northbound Economics is an illustrative research desk produced with Claude. Views and forecasts are judgment, not official statistics, and are not financial advice.",
- "pdf": "/_blob/ff0711817a43655b8d12e601d3ccfd3e",
- "pdf_date": "Dec 14, 2026"
+ "pdf": "/_blob/9d6aab653a30f0aa20b883a3205aec71",
+ "pdf_date": "Dec 23, 2026"
 }
