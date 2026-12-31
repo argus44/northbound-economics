@@ -16,6 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 </head>
 <body>
+<div id="nb-progress" aria-hidden="true"></div>
 <div class="page">
 <div class='tr'>
 <div class='nb-bar' id='brand'>
@@ -47,6 +48,10 @@
 <div class='tr-tile' data-goto='credit'><h3>Credit stress <span>→</span></h3><span class='tr-big tr-col dash-skeleton' data-draw='cr' data-field='stress'>—</span><div class='tr-sub'>index, 0 = normal · <span data-draw='cr' data-field='stress_month'>—</span></div><div class='tr-spark' data-draw='spark' data-src='ins' data-col='ins_cons' data-mode='level' data-dir='-1'></div></div>
 </div>
 
+<section class='st' id='story' aria-label='Scroll story'>
+<div class='st-intro'><p class='nb-kicker'><span class='nb-live'></span>Scroll story</p><h2>Six years of Canada's economy, <em>in one scroll.</em></h2><p class='tr-say'>Keep scrolling. The chart redraws as each chapter comes into view, from the 2020 shutdowns to this month's numbers.</p></div>
+<div class='st-root dash-skeleton' data-draw='story'></div>
+</section>
 <div class='nb-layout'>
 <div class='tr-bar'>
 <nav class='tr-tabs' role='tablist' aria-label='Sections'>
@@ -82,6 +87,7 @@
 <div class='pm-wrap'>
 <div class='pm-left'>
 <div class='pm-map dash-skeleton' data-draw='pmap'></div>
+<div class='pm-time' data-draw='pmap-time'></div>
 <div class='pm-legend' data-draw='pmap-legend'></div>
 <div class='pm-ctl' data-draw='pmap-ctl'></div>
 </div>
@@ -365,5 +371,6 @@
 <script src="js/provmap.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/story.js"></script>
 </body>
 </html>

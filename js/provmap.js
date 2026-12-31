@@ -64,22 +64,56 @@ window.PM = {measure: 'spend', opt: 'tot', geo: 'AB'};
   const score = (v, ca) => { const d = M[PM.measure]; const c = d.center === 'CA' ? ca : d.center; return d.dir === 'target' ? -Math.abs(v - c) : (v - c) * d.dir; };
   const RAMP = d3.interpolateRgbBasis(['#8c2d1e', '#d9774b', '#f1d9a6', '#f4f1e4', '#a9cdbd', '#3f8f88', '#0f4c6b']);
   PM.color = (t) => RAMP((Math.max(-1, Math.min(1, t)) + 1) / 2);
+  // Months with values for at least 8 provinces (the time slider's stops), cached per measure.
+  PM.cache = {};
+  PM.stops = () => { const k = PM.measure + '|' + PM.opt; if (PM.cache[k]) return PM.cache[k].stops; const d = M[PM.measure];
+    const stops = months().filter((m) => PROVS.filter((g) => d.val(g, m, PM.opt) != null).length >= 8);
+    let sp = 0; stops.forEach((m) => { const ca = d.val('CA', m, PM.opt); PROVS.forEach((g) => { const v = d.val(g, m, PM.opt); if (v != null) sp = Math.max(sp, Math.abs(score(v, ca))); }); });
+    PM.cache[k] = {stops, span: sp}; return stops; };
   const state = () => {
-    prep(); const d = M[PM.measure]; const m = PM.latest(); if (!m) return null;
+    prep(); const d = M[PM.measure]; const stops = PM.stops(); if (!stops.length) return null;
+    const m = PM.month && stops.includes(PM.month) ? PM.month : stops[stops.length - 1];
     const vals = {}; [...PROVS, 'CA'].forEach((g) => { vals[g] = d.val(g, m, PM.opt); });
     const sc = PROVS.filter((g) => vals[g] != null).map((g) => Math.abs(score(vals[g], vals.CA)));
-    const span = Math.max(d3.max(sc) || 1, 0.5);
+    const span = PM.month ? Math.max(PM.cache[PM.measure + '|' + PM.opt].span * 0.6, 0.5) : Math.max(d3.max(sc) || 1, 0.5);
     return {d, m, vals, span};
   };
-  PM.redraw = () => ['pmap', 'pmap-head', 'pmap-ctl', 'pmap-legend', 'pmap-chart', 'pmap-table'].forEach((n) => dash.draw(n));
+  PM.redraw = () => ['pmap', 'pmap-head', 'pmap-ctl', 'pmap-legend', 'pmap-chart', 'pmap-table', 'pmap-time'].forEach((n) => dash.draw(n));
+  // Time machine: slider and play button that step the map through the months.
+  PM.stop = () => { if (PM.timer) { clearInterval(PM.timer); PM.timer = null; } };
+  dash.draw('pmap-time', (el) => {
+    if (ready() !== 'ok') return; prep(); const stops = PM.stops(); if (!stops.length) { el.replaceChildren(); return; }
+    const i = PM.month && stops.includes(PM.month) ? stops.indexOf(PM.month) : stops.length - 1;
+    if (!el._b) {
+      el._b = true; el.replaceChildren();
+      const play = TR.cell('button', '▶', 'pm-play'); play.type = 'button'; play.setAttribute('aria-label', 'Play through time');
+      const rng = document.createElement('input'); rng.type = 'range'; rng.className = 'pm-range'; rng.setAttribute('aria-label', 'Month shown on the map');
+      const lab = TR.cell('b', '', 'pm-month'); const live = TR.cell('button', 'Latest', 'pm-latest'); live.type = 'button';
+      el.append(play, rng, lab, live);
+      rng.addEventListener('input', () => { PM.stop(); const st = PM.stops(); PM.month = +rng.value >= st.length - 1 ? null : st[+rng.value]; PM.redraw(); });
+      live.addEventListener('click', () => { PM.stop(); PM.month = null; PM.redraw(); });
+      play.addEventListener('click', () => {
+        if (PM.timer) { PM.stop(); PM.redraw(); return; }
+        const st = PM.stops(); let j = PM.month ? st.indexOf(PM.month) : -1; if (j < 0 || j >= st.length - 1) j = 0;
+        PM.month = st[j]; PM.redraw();
+        PM.timer = setInterval(() => { const st2 = PM.stops(); j++; if (j >= st2.length) { PM.stop(); PM.month = null; } else PM.month = st2[j]; ['pmap', 'pmap-head', 'pmap-legend', 'pmap-table', 'pmap-time'].forEach((n) => dash.draw(n)); if (!PM.timer) PM.redraw(); }, 280);
+      });
+    }
+    const rng = el.querySelector('.pm-range'); rng.min = 0; rng.max = stops.length - 1; rng.value = i;
+    rng.style.setProperty('--p', (stops.length > 1 ? i / (stops.length - 1) * 100 : 100) + '%');
+    el.querySelector('.pm-month').textContent = mlab(stops[i]);
+    el.querySelector('.pm-play').textContent = PM.timer ? '❚❚' : '▶';
+    el.querySelector('.pm-play').setAttribute('aria-label', PM.timer ? 'Pause' : 'Play through time');
+    el.querySelector('.pm-latest').hidden = !PM.month;
+  });
   PM.pick = (g) => { PM.geo = g; PM.redraw(); };
 
   dash.draw('pmap-ctl', (el) => {
     el.replaceChildren();
     const grp = (title, items, cur, on) => { const box = TR.cell('div', null, 'pm-grp'); box.appendChild(TR.cell('h4', title)); const list = TR.cell('div', null, 'pm-list'); box.appendChild(list);
       items.forEach(([k, lab]) => { const b = TR.cell('button', lab, 'pm-opt'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === cur)); b.addEventListener('click', () => on(k)); list.appendChild(b); }); el.appendChild(box); };
-    grp('Measure', Object.entries(M).map(([k, v]) => [k, v.label]), PM.measure, (k) => { PM.measure = k; PM.redraw(); });
-    if (PM.measure === 'spend') grp('Store type', STORES, PM.opt, (k) => { PM.opt = k; PM.redraw(); });
+    grp('Measure', Object.entries(M).map(([k, v]) => [k, v.label]), PM.measure, (k) => { PM.stop(); PM.month = null; PM.measure = k; PM.redraw(); });
+    if (PM.measure === 'spend') grp('Store type', STORES, PM.opt, (k) => { PM.stop(); PM.month = null; PM.opt = k; PM.redraw(); });
   });
 
   // Map shapes: Natural Earth 1:50m provinces, simplified (data/canada.topo.json).
